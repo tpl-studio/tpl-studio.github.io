@@ -918,7 +918,7 @@ function showResult(){
 }
 /* ============ 9-1. AI 상담 · 목소리 · 이미지 (쓸 수 있을 때만 버튼이 보임) ============ */
 const cap=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
-const AI_URL='';// 예: https://seol-tarot-ai.<계정>.workers.dev — 키 넣고 배포되면 채움
+const AI_URL='https://seol-tarot-ai.y5223295.workers.dev';// 설이네 점집 AI 금고(Cloudflare Workers · 우리 사이트에서만 · 하루 20회)
 function webAI(R,cat){if(window.claude||!AI_URL)return;const b=$('#aiBtn');
   fetch(AI_URL+'/health').then(r=>r.ok&&ST.R===R?(b.hidden=false):0).catch(()=>{});
   b.onclick=async()=>{b.disabled=true;$('#aiBox').hidden=false;const out=$('#aiText');out.className='wait';out.textContent='설이가 카드를 다시 들여다보는 중…';
@@ -1143,7 +1143,7 @@ function boot(){
   ldDone();$('#start').hidden=false;paintStreak();paintMenus();setTimeout(applyDeco,400);requestAnimationFrame(loop);setTimeout(()=>say('멍. 설이네 타로에 오신 걸 환영해요.'),600)}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(boot,boot);else boot();
 if(!window.claude&&'serviceWorker' in navigator&&/github\.io$|seoltarot/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
-const FORT=window.FORT=typeof initFortune==='function'?initFortune({$,esc,say,toast,G,saveG,today,show,openSetup,paintMenus,loadImg,drawBust,SEOL_BUST,saveBlob,cap,wrapText,ST}):null;
+const FORT=window.FORT=typeof initFortune==='function'?initFortune({$,esc,say,toast,G,saveG,today,show,openSetup,paintMenus,loadImg,drawBust,SEOL_BUST,saveBlob,cap,wrapText,ST,AI_URL}):null;
 }
 </script>
 </body>
