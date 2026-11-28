@@ -1,6 +1,6 @@
 // 설이네 점집 — 오늘의 운세(띠·별자리) · 사주 · 2027 신수(토정비결식) · 꿈해몽
 // 계산은 fortune_cal.js(CAL). 풀이 글은 설이네가 새로 쓴 것. 재미로 보는 운세.
-function initFortune(A){const {$,esc,say,toast,G,saveG,today,show,openSetup,paintMenus,loadImg,drawBust,SEOL_BUST,saveBlob,cap,wrapText,ST}=A;
+function initFortune(A){const {$,esc,say,toast,G,saveG,today,show,openSetup,paintMenus,loadImg,drawBust,SEOL_BUST,saveBlob,cap,wrapText,ST,AI_URL}=A;
 const C=CAL;
 // ---------- 공통 ----------
 function hash(s){let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -292,8 +292,25 @@ function readBirth(){const cal=$('#calSel [aria-pressed=true]').dataset.cal,y=+$
   else{const t=C.ymd(C.jdn(y,m,d));if(t.m!==m){toast('없는 날짜예요. 날짜를 다시 골라 주세요');return null}}
   return {...p,sy,sm,sd}}
 const back=`<button class="line back" data-hub>← 점집 메뉴</button>`;
-function render(html){$('#fortIn').innerHTML=html+`<div class="row"><button class="gold" id="fSave">🖼️ 결과 이미지 저장</button><button class="line" id="fCopy">결과 복사</button></div>
-   <p class="fine">재미로 보는 운세예요. 중요한 결정은 스스로, 건강·돈·법 문제는 전문가와 상의하세요.</p>`;$('#fortune').scrollTop=0;wireOut()}
+const AI_KIND={saju:['사주 풀이','타고난 성격을 깊게 → 연애 → 일·적성 → 재물 → 지금 대운과 2027년 흐름 → 오늘 할 수 있는 조언 → 설이의 마지막 한마디',850],
+  gunghap:['사주 궁합','두 사람이 서로에게 어떤 존재인지 → 잘 맞는 점 → 부딪히기 쉬운 점과 푸는 법 → 앞으로의 흐름 → 설이의 마지막 한마디',650],
+  dream:['꿈해몽','꿈속 장면을 짚으며 상징 풀이 → 지금 마음 상태와의 연결 → 길몽이면 기운을 살리는 법, 걱정되는 꿈이면 안심시키는 말 → 설이의 마지막 한마디',550],
+  tojeong:['2027 신년 신수','한 해의 큰 그림 → 상반기 → 하반기 → 재물·애정·컨디션 → 꼭 기억할 한 가지 → 설이의 마지막 한마디',700]};
+function aiPrompt(kind,facts){const k=AI_KIND[kind];return `너는 '설이'라는 강아지 도사다. 한복 입은 세 살 수컷 시고르자브종이고, 점잖은 척하지만 다정하며 가끔 "킁킁", "멍"을 한 번쯤 섞는다. 지금 '설이네 점집'에서 ${k[0]}을(를) 봐 주고 있다.
+아래는 화면이 이미 계산한 사실이다. 이 사실만 근거로 풀이하고, 없는 기둥·대운·숫자·상징을 지어내지 마라. 점수·등급·길흉은 그대로 말한다.
+${facts.map(f=>'- '+f).join('\n')}
+말투: 오래된 용한 점집 선생님처럼 따뜻하고 구체적으로. 첫 문장은 손님 마음을 콕 집는 한마디로 시작.
+흐름: ${k[1]}.
+형식: 한국어 존댓말, ${k[2]}자 안팎, 마크다운 기호 없이 문단만. 미래를 확정하지 말고 재미와 자기 성찰을 위한 말투로. 건강·투자·법 결정은 전문가와 상의하라고만 짧게. 겁주는 말은 하지 않는다.`}
+async function aiAvail(){if(window.claude)return !!(await cap('sample'));if(!AI_URL)return false;try{return (await fetch(AI_URL+'/health')).ok}catch(e){return false}}
+async function runAI(btn){const a=last&&last.ai;if(!a)return;btn.disabled=true;const box=$('#fAI');box.hidden=false;const out=box.querySelector('p');out.className='wait';out.textContent='설이 도사가 눈을 감고 기운을 읽는 중… 킁킁';
+  try{let text='';if(window.claude){const sm=await cap('sample');const r=await sm(aiPrompt(a.kind,a.facts),{modelTier:'quick',onText:({text})=>{out.className='';out.textContent=text}});text=r.text}
+    else{const r=await fetch(AI_URL+'/reading',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:a.kind,facts:a.facts})});const j=await r.json();if(!r.ok)throw j;text=j.text}
+    out.className='';out.textContent=String(text).replace(/[*#`]/g,'').trim();last.text+=`\n\n[설이 도사의 자세한 풀이]\n${out.textContent}`}
+  catch(e){out.className='wait';out.textContent=e&&(e.error==='rate_limited'||e.code==='rate_limited')?'오늘은 설이가 너무 많이 이야기해서 쉬는 중이에요. 내일 다시 물어봐 주세요.':'지금은 자세한 풀이를 할 수 없어요. 위 풀이를 참고해 주세요.'}
+  btn.disabled=false}
+function render(html){$('#fortIn').innerHTML=html+`${last&&last.ai?`<div class="sum" id="fAI" hidden><b class="serif" style="color:var(--gold2)">🔮 설이 도사의 자세한 풀이 (AI)</b><p></p></div><button class="line" id="fAIBtn" hidden style="width:100%;margin-top:8px">🔮 설이 도사에게 자세히 듣기</button>`:''}<div class="row"><button class="gold" id="fSave">🖼️ 결과 이미지 저장</button><button class="line" id="fCopy">결과 복사</button></div>
+   <p class="fine">재미로 보는 운세예요. 중요한 결정은 스스로, 건강·돈·법 문제는 전문가와 상의하세요.</p>`;$('#fortune').scrollTop=0;wireOut();const ab=$('#fAIBtn');if(ab){aiAvail().then(ok=>{if(ok&&document.body.contains(ab))ab.hidden=false});ab.onclick=()=>runAI(ab)}}
 
 // 오늘의 운세
 function openToday(kind,idx){const p=P();kind=kind||G.zkind||'ddi';
@@ -350,6 +367,15 @@ function showSaju(b){const p=C.saju(b.sy,b.sm,b.sd,b.h),R=sajuRead(p),il=R.il,ma
    <p class="dogsay">🐶 사주는 정해진 운명이 아니라 타고난 지도예요. 길은 당신이 걸어요. 멍.</p>`;
   last={title:'사주 풀이',sub:`${il.e} ${C.GAN[R.dg]}${EL[R.de]} · ${il.n}의 사람`,lines:[il.s,`강점: ${il.g}`,`2027년 ${R.y1}: ${YEAR2027[R.y1].split('.')[0]}.`,`행운: ${lc[0]} · ${LUCK_DIR[R.minE]}`],dog:'사주는 타고난 지도예요. 길은 당신이 걸어요.',
     text:`[설이네 점집] 사주 풀이\n${[p.year,p.month,p.day,p.hour].map((x,i)=>x?`${'년월일시'[i]} ${C.GAN[x.g]}${C.JI[x.j]}`:`${'년월일시'[i]} 모름`).join(' · ')}\n${il.e} ${il.n}의 사람: ${il.s}\n연애: ${il.l}\n일: ${il.j}\n재물: ${R.money}\n2027년(${R.y1}): ${YEAR2027[R.y1]}`};
+  last.ai={kind:'saju',facts:[
+  `네 기둥: ${[['년',p.year],['월',p.month],['일',p.day],['시',p.hour]].map(([n,x])=>x?n+' '+C.GAN[x.g]+C.JI[x.j]:n+' 모름').join(', ')}`,
+  `일간 ${C.GAN[R.dg]}(${EL[R.de]}) · ${il.n}의 사람: ${il.s}`,`강점 ${il.g} / 조심할 점 ${il.w}`,
+  `오행 개수 ${R.cnt.map((n,i)=>EL[i]+n).join(' ')} · ${R.strong>=.5?'신강':'신약'}`,
+  `두드러진 십성 ${Object.entries(R.sipCnt).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]+x[1]).join(', ')}`,
+  SS.length?`신살 ${SS.map(k=>k==='귀인'?'천을귀인':k+'살').join(', ')}`:'눈에 띄는 신살 없음',
+  DW?(()=>{const cur=[...DW.list].reverse().find(x=>AGE>=x.age);return cur?`지금 대운 ${C.GAN[cur.p.g]}${C.JI[cur.p.j]}(${cur.sip}) — ${DAEWOON_SIP[cur.sip]}`:`첫 대운은 ${DW.start}세부터`})():'성별 미입력이라 대운 없음',
+  `2027 정미년: ${R.y1} — ${YEAR2027[R.y1]}`,`연애 경향 ${R.love}`,`재물 경향 ${R.money}`,`일 경향 ${R.work}`,
+  `2027 좋은 달 ${M27.filter(x=>x.tone==='g').map(x=>x.n).join(', ')||'없음'} / 조심할 달 ${M27.filter(x=>x.tone==='c').map(x=>x.n).join(', ')||'없음'}`]};
   render(html);say(`당신은 ${il.n}의 기운을 타고났어요. ${YEAR2027[R.y1].split('.')[0]}.`,5)}
 
 // 2027 신수
@@ -367,6 +393,8 @@ function showTojeong(b){const L=b.cal==='lunar'?{y:b.y,m:b.m,d:b.d}:C.toLunar(b.
   const good=T.months.filter(x=>x.tone==='g').map(x=>x.m+'월').join('·')||'없음';
   last={title:'2027 신년 신수',sub:`「${T.title}」`,lines:[T.sum,T.mid,T.end,`좋은 달: ${good}`],dog:'좋은 달엔 힘껏, 조심할 달엔 쉬어 가요.',
     text:`[설이네 점집] 2027 신년 신수 「${T.title}」\n${T.sum} ${T.mid} ${T.end}\n${T.months.map(x=>`${x.m}월(${tn[x.tone]}) ${x.t}`).join('\n')}`};
+  last.ai={kind:'tojeong',facts:[`2027년 ${age}세 · 괘 ${T.code} 「${T.title}」`,`총평 ${T.sum} ${T.mid} ${T.end}`,`재물 ${T.x.money}`,`애정 ${T.x.love}`,`컨디션 ${T.x.body}`,`조언 ${T.x.tip}`,
+  `좋은 달 ${T.months.filter(x=>x.tone==='g').map(x=>x.m+'월').join(', ')||'없음'} / 조심할 달 ${T.months.filter(x=>x.tone==='c').map(x=>x.m+'월').join(', ')||'없음'}`]};
   render(html);say(`당신의 2027년은 ${T.title}. ${T.sum.split('.')[0]}.`,5)}
 
 // 꿈해몽
@@ -384,6 +412,7 @@ function showDream(text){const R=dreamRead(text);
    <button class="line" id="againDream" style="width:100%;margin-top:8px">다른 꿈 풀기</button>`;
   last={title:'꿈해몽',sub:R.verdict?R.verdict[1]:'마음을 비추는 꿈',lines:R.top.length?R.top.map(x=>`${x.k}: ${x.m}`):['꿈은 요즘 마음을 비추는 거울이에요.'],dog:R.top[0]?R.top[0].a:'좋은 꿈은 믿고, 나쁜 꿈은 털어 버려요.',
     text:`[설이네 점집] 꿈해몽\n"${text}"\n${R.verdict?R.verdict[1]+'\n':''}${R.top.map(x=>`· ${x.k}: ${x.m} (${x.a})`).join('\n')}`};
+  last.ai=R.top.length?{kind:'dream',facts:[`손님의 꿈: ${String(text).slice(0,150)}`,`판정 ${R.verdict[0]}`,...R.top.map(x=>`상징 ${x.k}: ${x.m} (조언: ${x.a})`)]}:{kind:'dream',facts:[`손님의 꿈: ${String(text).slice(0,150)}`,'사전에서 찾은 상징 없음 — 꿈 속 장면과 감정을 중심으로 부드럽게 풀이']};
   render(html);$('#againDream').onclick=()=>openDream('');
   say(R.top.length?`${R.verdict[1]}. ${R.top[0].m}`:'꿈은 마음을 비추는 거울이에요.',5)}
 
@@ -425,6 +454,8 @@ function showGunghap(a,b){const R=gunghapCalc(a,b);
    <p class="dogsay">🐶 궁합은 출발선일 뿐, 결승선은 두 사람이 같이 그려요. 멍.</p>`;
   last={title:'사주 궁합',sub:`${R.sc}점 · ${R.v[0]}`,lines:[R.v[1],...R.notes.map(n=>n[0].replace(/^\S+ /,'')+': '+n[1])].slice(0,5),dog:'궁합은 출발선일 뿐, 결승선은 두 사람이 같이 그려요.',
     text:`[설이네 점집] 사주 궁합 ${R.sc}점 · ${R.v[0]}\n${R.v[1]}\n${R.notes.map(n=>'· '+n[0]+': '+n[1]).join('\n')}`};
+  last.ai={kind:'gunghap',facts:[`궁합 점수 ${R.sc}점 · ${R.v[0]} (${R.v[1]})`,`나: ${C.GAN[R.ga]} 일간 · ${R.ia.n}의 사람 — ${R.ia.s}`,`그 사람: ${C.GAN[R.gb]} 일간 · ${R.ib.n}의 사람 — ${R.ib.s}`,
+  `나의 연애 스타일 ${R.ia.l}`,`그 사람의 연애 스타일 ${R.ib.l}`,...R.notes.map(n=>n[0].replace(/^\S+\s/,'')+': '+n[1])]};
   render(html);say(`두 분의 궁합은 ${R.sc}점, ${R.v[0]}이에요.`,4)}
 // 공유 이미지(설이 흉상 · 이름·생일은 넣지 않음)
 async function shareImg(){if(!last)return;const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
