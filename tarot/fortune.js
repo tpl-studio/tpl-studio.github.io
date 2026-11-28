@@ -42,6 +42,31 @@ const DAY={
   1:['일이 꼬이기 쉬운 날이에요. 무리한 약속은 하지 마세요.','오늘은 정리·복습이 최고예요. 새 일은 내일로.']},
  dog:['오늘은 산책 한 바퀴가 행운을 불러요. 멍!','설이가 꼬리 흔들며 응원할게요.','간식은 나눠 먹을수록 복이 와요.','킁킁… 오늘 당신 주변에 좋은 냄새가 나요.','힘들면 잠깐 하늘을 보세요. 설이도 그래요.','오늘 만나는 강아지에게 인사해 보세요. 복이 옮아요.']};
 const ITEMS=['손수건','따뜻한 차','이어폰','작은 거울','향기 좋은 핸드크림','동전 하나','파란 펜','열쇠고리','사탕','책갈피','양말','머리끈'];
+// 오늘의 운세 문장 추가(같은 날 같은 별자리는 늘 같은 글)
+const DAY_MORE={
+ total:{5:['오래 기다린 답이 오는 날이에요. 휴대폰을 자주 확인하세요.','하는 일마다 반응이 좋아요. 자신 있게 보여 주세요.','오늘의 선택이 한 달을 바꿔요. 직감을 믿으세요.','막힌 길이 뚫리고 새 길이 보여요. 먼저 움직이는 사람이 이겨요.','좋은 사람이 좋은 일을 데려와요. 약속을 잡아 보세요.','작게 시작한 일이 크게 불어나는 날이에요.','당신 이름이 좋은 쪽으로 오르내려요. 칭찬을 그대로 받아들이세요.','미뤄 둔 연락을 하면 뜻밖의 기회로 이어져요.'],
+  4:['꾸준함이 보상받는 날이에요. 어제 한 노력이 오늘 돌아와요.','마음이 편하니 일도 편해요. 웃는 얼굴이 운을 불러요.','작은 칭찬을 듣게 돼요. 그 칭찬을 오래 간직하세요.','도움을 청하면 생각보다 쉽게 풀려요.','계획한 일을 하나씩 지우는 맛이 있는 날이에요.','좋아하는 일을 하면 운이 두 배가 돼요.','새로 알게 된 정보가 나중에 쓸모 있어요. 메모해 두세요.','오후로 갈수록 기운이 올라가요.'],
+  3:['오늘은 쌓는 날이에요. 눈에 띄지 않아도 분명 쌓이고 있어요.','변화보다 유지가 좋은 날이에요. 평소 루틴을 지키세요.','작은 일에 신경 쓰다 보면 큰 실수를 막아요.','누군가의 부탁이 올 수 있어요. 할 수 있는 만큼만 하세요.','점심 메뉴처럼 작은 선택을 즐기세요. 그게 오늘의 행운이에요.','조용히 지나가는 하루가 마음을 회복시켜 줘요.','정리 정돈을 하면 운의 흐름이 좋아져요.','기대는 조금 낮추고 감사는 조금 높여 보세요.'],
+  2:['괜히 마음이 급해지는 날이에요. 숨을 한 번 고르고 움직이세요.','남의 말에 흔들리기 쉬워요. 내 기준을 다시 떠올리세요.','피곤함이 판단을 흐려요. 중요한 일은 오전에 끝내세요.','기대했던 답이 늦어질 수 있어요. 재촉하지 마세요.','작은 오해가 커지지 않게 먼저 확인하세요.','오늘은 새로 시작하기보다 마무리에 집중하세요.','물건을 잃어버리기 쉬워요. 소지품을 챙기세요.','감정을 쏟기보다 기록해 두면 내일 편해요.'],
+  1:['오늘은 조용히 지나가게 두세요. 내일은 분명 나아요.','무리한 약속은 정중히 미루세요.','실수해도 괜찮아요. 오늘은 배우는 날이에요.','혼자 있는 시간이 필요해요. 일찍 쉬어요.','급한 결정 대신 하루만 더 생각하세요.']},
+ love:{5:['눈이 마주치는 순간이 많은 날이에요. 미소를 아끼지 마세요.','연인과 특별한 추억을 만들기 좋아요.','오래 망설인 마음, 오늘은 전해도 좋아요.','새로운 모임에서 좋은 인연을 만날 수 있어요.','상대가 먼저 다가와 줄 거예요.'],
+  4:['솔직한 칭찬 한마디가 관계를 단단하게 해요.','같이 걷는 산책이 최고의 데이트예요.','상대의 작은 변화를 알아봐 주세요.','연락이 자연스럽게 이어져요.','편안한 사이일수록 고마움을 말로 표현하세요.'],
+  3:['서두르지 말고 상대의 속도를 맞춰 주세요.','오늘은 듣는 쪽이 이기는 날이에요.','작은 약속을 지키면 신뢰가 쌓여요.','혼자라면 나를 가꾸는 날로 쓰세요.','추억 사진을 함께 보면 마음이 가까워져요.'],
+  2:['답장이 늦어도 너무 마음 쓰지 마세요.','비교하는 말은 오늘만큼은 참아요.','지난 일을 꺼내면 다툼이 돼요.','혼자 상상해서 서운해하지 마세요.','오늘은 거리를 두고 마음을 정리하세요.'],
+  1:['감정이 예민한 날이에요. 중요한 대화는 내일로.','충동적인 연락은 아침에 후회할 수 있어요.','지금은 나를 먼저 안아 줄 때예요.']},
+ money:{5:['잊고 있던 돈이 돌아올 수 있어요.','보너스나 용돈 같은 작은 선물이 있어요.','투자보다 저축이 웃는 날이지만, 오늘은 둘 다 괜찮아요.','팔려던 물건이 좋은 값에 나가요.','돈 되는 정보가 귀에 들어와요.'],
+  4:['필요한 것만 사는 똑똑한 소비의 날이에요.','작은 이득이 쏠쏠하게 모여요.','적금이나 저축을 시작하기 좋아요.','지인이 좋은 정보를 알려 줘요.','쿠폰과 할인을 챙기면 이득이에요.'],
+  3:['오늘 쓴 돈을 적어 보면 새는 돈이 보여요.','당장 필요 없는 건 장바구니에만 담아 두세요.','들어온 만큼 나가는 날이에요. 균형을 맞추세요.','돈 이야기는 가볍게, 결정은 신중하게.','작은 금액이라도 모으는 습관이 운을 키워요.'],
+  2:['기분 따라 쓰면 후회해요. 하루만 참아요.','택배 상자가 늘어나는 날이에요. 결제 전에 다시 보세요.','돈 문제로 다툼이 생길 수 있어요. 말을 아끼세요.','공짜라는 말에 혹하지 마세요.','카드 내역을 한 번 확인해 보세요.'],
+  1:['돈이 새기 쉬운 날이에요. 지갑을 닫아 두세요.','큰 결제는 미루고 영수증은 챙기세요.','빌려 달라는 말엔 오늘은 거절해도 괜찮아요.']},
+ work:{5:['어려운 문제가 한 번에 풀리는 날이에요.','발표와 면접 운이 최고예요. 당당하게 말하세요.','공부한 만큼 머리에 쏙쏙 들어와요.','당신의 아이디어가 채택될 수 있어요.','오늘 한 시간이 평소 세 시간 같아요.'],
+  4:['팀워크가 빛나는 날이에요. 함께하면 빨라져요.','정리한 노트가 큰 힘이 돼요.','마감 전에 여유 있게 끝낼 수 있어요.','칭찬받을 일이 생겨요.','복습이 실력이 되는 날이에요.'],
+  3:['오늘은 양보다 질이에요. 하나를 확실히 끝내세요.','쉬는 시간을 지키면 집중이 길어져요.','모르는 건 바로 물어보세요.','책상 정리가 집중력을 올려요.','작은 목표 세 개만 정하세요.'],
+  2:['집중이 잘 안 되면 장소를 바꿔 보세요.','실수는 다시 보면 보여요. 제출 전에 한 번 더.','잡생각이 많아요. 휴대폰을 잠시 멀리 두세요.','윗사람과 의견이 다를 수 있어요. 한 번은 들어 주세요.','완벽하려다 시작을 못 해요. 일단 시작해요.'],
+  1:['오늘은 새 진도보다 정리가 맞아요.','몸이 피곤하면 효율이 떨어져요. 짧게 자고 다시 해요.','무리한 일정은 줄이세요. 내일의 내가 고마워해요.']}};
+for(const k in DAY_MORE)for(const lv in DAY_MORE[k])DAY[k][lv].push(...DAY_MORE[k][lv]);
+DAY.dog.push('오늘은 물 많이 마시기! 설이도 마셔요.','좋아하는 노래 한 곡 들으면 운이 올라가요.','누군가에게 고맙다고 말해 보세요. 복이 돌아와요.','오늘 하늘 사진 한 장 찍어 보세요.','잠들기 전 오늘 좋았던 일 하나를 떠올려 봐요.','설이는 오늘도 당신 편이에요. 멍멍!');
+const ITEMS_MORE=['립밤','텀블러','노트','고무줄','반지','손목시계','향초','초콜릿','머리핀','에코백','우산','손거울'];ITEMS.push(...ITEMS_MORE);
 function daily(kind,idx,dateStr){const key=`${dateStr}|${kind}|${idx}`,r=rng(key);
   const lv=()=>{const x=r();return x<.12?1:x<.32?2:x<.62?3:x<.87?4:5};
   const o={total:lv(),love:lv(),money:lv(),work:lv()};const out={};for(const k in o)out[k]={lv:o[k],t:pick(r,DAY[k][o[k]])};
@@ -63,6 +88,7 @@ const ILGAN=[
  {n:'보석',e:'💎',s:'갈고닦은 보석처럼 깔끔하고 감각이 뛰어나요. 남다른 안목과 품격이 있어요.',g:'섬세함·미적 감각·완벽주의',w:'스스로에게 엄격해 쉽게 지쳐요. 80점도 충분히 빛나요.',l:'로맨틱하지만 기준이 높아요. 마음에 들면 아낌없이 아껴 줘요.',j:'디자인·전문직·금융·뷰티처럼 정교함이 필요한 일'},
  {n:'큰 바다',e:'🌊',s:'모든 물을 품는 바다처럼 스케일이 크고 지혜로워요. 자유롭게 흐를 때 가장 빛나요.',g:'통찰력·포용력·기획력',w:'관심사가 넓어 한 곳에 머물기 어려워요. 큰 그림에 작은 마침표를 찍어 보세요.',l:'넓은 마음으로 상대를 이해해요. 구속은 싫어해요.',j:'기획·IT·무역·여행처럼 넓게 보는 일'},
  {n:'이슬비',e:'💧',s:'조용히 스며드는 이슬비처럼 차분하고 직관이 뛰어나요. 사람의 마음을 잘 읽어요.',g:'공감·직관·창의력',w:'생각이 많아 결정을 미루기 쉬워요. 첫 느낌을 믿어 보세요.',l:'섬세하게 마음을 읽어 주는 사랑을 해요.',j:'연구·창작·상담·의료처럼 마음과 지혜를 쓰는 일'}];
+const ILGAN_X=[["곧은 성격이라 믿음직하다는 말을 많이 들어요. 부드럽게 감싸 주는 물(水) 기운의 사람과 잘 맞아요.", "가끔은 「내가 틀릴 수도 있지」를 입버릇처럼 해 보세요. 운이 훨씬 넓어져요."], ["누구와도 잘 지내지만 깊은 속은 아무에게나 열지 않아요. 든든하게 받쳐 주는 땅(土) 기운의 사람이 잘 맞아요.", "부탁을 거절하는 연습이 당신을 지켜 줘요."], ["어디서든 분위기 메이커예요. 열정을 받아 주고 다듬어 주는 사람과 오래 가요.", "시작한 일의 마침표를 꼭 찍어 보세요. 그게 당신의 가장 큰 운이에요."], ["소수의 사람과 깊게 사귀어요. 따뜻한 마음을 알아봐 주는 사람이 귀인이에요.", "혼자 끙끙 앓지 말고 털어놓으세요. 촛불도 바람막이가 있어야 오래 타요."], ["사람들이 기대고 의지하는 기둥이에요. 활기를 불어넣어 주는 밝은 사람과 잘 맞아요.", "새로운 것 하나를 1년에 한 번씩 시도해 보세요. 산에도 새 꽃이 피어야 해요."], ["세심하게 챙겨 주는 사람이라 고마운 사람이 많아요. 결단을 함께 내려 줄 시원한 사람이 잘 맞아요.", "걱정 목록 대신 할 일 목록을 쓰세요. 마음이 한결 가벼워져요."], ["의리를 지키는 사람이라 오래된 친구가 많아요. 부드럽게 다독여 주는 사람과 잘 맞아요.", "한 템포 쉬고 말하면, 당신의 결단력이 더 크게 인정받아요."], ["눈이 높고 기준이 분명해요. 당신의 가치를 알아보고 아껴 주는 사람과 오래 가요.", "완벽보다 완성이 먼저예요. 일단 내놓고 다듬어도 충분해요."], ["넓은 인맥을 가진 사람이에요. 방향을 잡아 주는 차분한 사람과 잘 맞아요.", "큰 그림 옆에 오늘 할 일 세 줄을 적어 보세요. 바다도 물길이 있어야 흘러요."], ["말하지 않아도 마음을 알아채는 사람이에요. 당신의 섬세함을 존중해 주는 사람과 잘 맞아요.", "첫 느낌을 믿고 빨리 움직이는 날을 늘려 보세요."]];
 const SIP={비견:'나와 같은 기운',겁재:'경쟁하는 기운',식신:'재능을 펼치는 기운',상관:'말과 끼가 터지는 기운',편재:'큰돈이 움직이는 기운',정재:'차곡차곡 쌓는 재물 기운',편관:'책임과 압박의 기운',정관:'인정과 명예의 기운',편인:'특별한 공부의 기운',정인:'도움과 문서의 기운'};
 const YEAR2027={
  비견:'내 힘으로 서는 해예요. 독립·창업·새 도전에 좋아요. 동료와 협력하면 두 배가 돼요. 다만 고집으로 사람을 잃지 않게 조심하세요.',
@@ -79,6 +105,36 @@ function sipsung(dayG,otherG){const de=GAN_EL[dayG],oe=GAN_EL[otherG],same=(dayG
   if(de===oe)return same?'비견':'겁재';if((de+1)%5===oe)return same?'식신':'상관';if((de+2)%5===oe)return same?'편재':'정재';
   if((oe+2)%5===de)return same?'편관':'정관';return same?'편인':'정인'}
 const JI_MAIN=[9,5,0,1,4,2,3,5,6,7,4,8];                     // 지지의 본기 천간
+const CHUNG=[[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]],YUKHAP=[[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]],WONJIN=[[0,7],[1,6],[2,9],[3,8],[4,11],[5,10]];
+const SAMHAP=[[8,0,4],[2,6,10],[5,9,1],[11,3,7]],grp=j=>SAMHAP.findIndex(g=>g.includes(j));
+const pairIn=(L,a,b)=>L.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+const DOHWA=[9,3,6,0],YEOKMA=[2,8,11,5],HWAGAE=[4,10,1,7];
+const GWIIN=[[1,7],[0,8],[11,9],[11,9],[1,7],[0,8],[1,7],[2,6],[5,3],[5,3]];
+const SINSAL={도화:'사람을 끄는 매력의 기운이에요. 인기가 많고 표현력이 좋아요. 연애·방송·서비스 일에서 빛나요.',
+  역마:'움직이는 기운이에요. 이동·여행·출장·이사가 잦고, 넓게 다닐수록 운이 열려요.',
+  화개:'예술과 사색의 기운이에요. 혼자 깊이 파고드는 공부·종교·예술에 재능이 있어요.',
+  귀인:'도와주는 사람이 따르는 기운(천을귀인)이에요. 어려울 때 꼭 손 내밀어 주는 사람이 나타나요.'};
+const SIP_DESC={비견:'자존심과 독립심, 내 사람을 지키는 힘',겁재:'승부욕과 추진력, 경쟁 속에서 크는 힘',식신:'먹고 즐기며 재능을 펼치는 여유',상관:'말솜씨·끼·개혁 정신',편재:'통 큰 재물 감각과 사교성',
+  정재:'성실하게 모으는 알뜰함',편관:'카리스마와 버티는 힘',정관:'원칙·책임감·명예',편인:'독특한 아이디어와 직관',정인:'배움·자격·어른의 도움'};
+const MONTH_SIP={비견:'내 힘으로 밀고 나가는 달이에요. 혼자 결정해도 좋아요.',겁재:'경쟁과 지출이 생기는 달이에요. 지갑을 단단히 잡으세요.',식신:'즐겁고 표현이 잘되는 달이에요. 만들고 보여 주세요.',상관:'말과 아이디어가 넘치는 달이에요. 윗사람 앞에선 한 번 걸러 말하세요.',
+  편재:'돈이 크게 오가는 달이에요. 기회는 잡되 투기는 피하세요.',정재:'차곡차곡 모으기 좋은 달이에요. 저축·정리에 좋아요.',편관:'책임이 몰리는 달이에요. 버티면 인정받아요.',정관:'인정·합격·승진 기운이 좋은 달이에요. 규칙을 지키세요.',
+  편인:'공부와 아이디어의 달이에요. 생각이 많아지니 메모하세요.',정인:'도움과 문서운이 좋은 달이에요. 계약·자격 준비에 좋아요.'};
+const DAEWOON_SIP={비견:'스스로 서는 시기 — 독립·창업·내 길을 만드는 10년',겁재:'경쟁하며 크는 시기 — 사람과 돈 관리가 숙제인 10년',식신:'재능을 펼치는 시기 — 여유와 표현이 늘어나는 10년',상관:'틀을 깨는 시기 — 변화와 도전이 많은 10년',
+  편재:'활동 무대가 넓어지는 시기 — 큰돈과 사람을 다루는 10년',정재:'안정을 쌓는 시기 — 꾸준히 모으고 자리 잡는 10년',편관:'시험받는 시기 — 책임과 압박 속에 단단해지는 10년',정관:'인정받는 시기 — 자리·명예·조직운이 좋은 10년',
+  편인:'깊이 파는 시기 — 남다른 공부와 전문성을 쌓는 10년',정인:'배우고 도움받는 시기 — 자격·문서·어른 복이 있는 10년'};
+// 대운: 양남음녀 순행, 음남양녀 역행. 대운수 = 다음(이전) 절까지 날수 ÷ 3
+function daewoon(b,p){if(!b.sex)return null;const fwd=(p.year.g%2===0)===(b.sex==='m');
+  const jd=C.kstMid(C.jdn(b.sy,b.sm,b.sd))+(b.h==null?12:b.h)/24,lon=C.sunLon(jd);
+  const k=Math.floor(((lon-315+360)%360)/30),t0=(315+30*k)%360,t1=(t0+30)%360;
+  const jPrev=C.sunAt(t0,jd-15),jNext=C.sunAt(t1,jd+15),days=fwd?jNext-jd:jd-jPrev,start=Math.max(1,Math.round(days/3));
+  const out=[];for(let i=1;i<=8;i++){const idx=((p.month.i+(fwd?i:-i))%60+60)%60,pp=C.pillar(idx);out.push({age:start+(i-1)*10,p:pp,sip:sipsung(p.day.g,pp.g)})}
+  return {fwd,start,list:out}}
+function sinsal(p){const ps=[p.year,p.month,p.day,p.hour].filter(Boolean),js=ps.map(x=>x.j),found=new Set();
+  [p.year.j,p.day.j].forEach(base=>{const g=grp(base);ps.forEach(x=>{if(x.j===DOHWA[g])found.add('도화');if(x.j===YEOKMA[g])found.add('역마');if(x.j===HWAGAE[g])found.add('화개')})});
+  if(js.some(j=>GWIIN[p.day.g].includes(j)))found.add('귀인');return [...found]}
+function months2027(p){const names=['2월(입춘~)','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월','2028년 1월'];
+  return names.map((n,i)=>{const g=(8+i)%10,j=(2+i)%12,sip=sipsung(p.day.g,g),ch=pairIn(CHUNG,j,p.day.j),hap=pairIn(YUKHAP,j,p.day.j);
+    return {n,pil:C.GAN[g]+C.JI[j],sip,t:MONTH_SIP[sip]+(ch?' 변동이 많으니 이사·이직 같은 큰 움직임은 신중히.':hap?' 좋은 인연과 협력 운이 겹쳐요.':''),tone:['정관','정인','정재','식신'].includes(sip)&&!ch?'g':(['겁재','편관','상관'].includes(sip)||ch)?'c':'n'}})}
 function sajuRead(p){const ps=[p.year,p.month,p.day,p.hour].filter(Boolean),cnt=[0,0,0,0,0];
   ps.forEach(x=>{cnt[GAN_EL[x.g]]++;cnt[JI_EL[x.j]]++});
   const dg=p.day.g,de=GAN_EL[dg],help=cnt[de]+cnt[(de+4)%5],tot=ps.length*2,strong=help/tot;
@@ -102,6 +158,15 @@ const SANG=[
  ['곳간에 곡식이 쌓인다','재물 흐름이 좋은 해예요. 새는 돈만 막으면 연말에 넉넉해요.'],
  ['바람 앞의 등불이다','변화가 많은 해예요. 욕심을 줄이고 지키는 데 힘쓰면 무사히 지나가요.'],
  ['물고기가 용문에 오른다','시험·도전·승진에 큰 기운이 있는 해예요. 한 번 크게 뛰어오를 기회가 와요.']];
+const SANG_X=[
+ {money:'상반기에 시작한 일이 가을에 돈이 돼요. 새 수입원을 만들어 보세요.',love:'새 인연이 봄바람처럼 다가와요. 연인이 있다면 함께 새로운 걸 시작해 보세요.',body:'활동량이 늘어 기운이 넘쳐요. 무리한 일정만 조심하면 좋아요.',tip:'망설이면 봄이 지나가요. 올해는 먼저 시작하는 사람이 이겨요.'},
+ {money:'초반엔 지출이 많지만 여름 이후 안정돼요. 상반기엔 아껴 두세요.',love:'오해가 풀리고 관계가 깊어지는 해예요. 기다림이 답이 돼요.',body:'봄에는 피로가 쌓이기 쉬워요. 수면을 챙기면 여름부터 가뿐해요.',tip:'답답할수록 기본으로 돌아가세요. 구름은 반드시 걷혀요.'},
+ {money:'큰돈보다 꾸준한 수입이 쌓이는 해예요. 저축 습관이 보물이 돼요.',love:'잔잔하고 편안한 사랑을 해요. 함께하는 일상이 곧 행복이에요.',body:'큰 탈 없이 편안한 해예요. 꾸준한 운동이 운을 지켜요.',tip:'흔들지 않는 것이 이기는 해예요. 하던 일을 꾸준히 이어 가세요.'},
+ {money:'노력한 만큼 정직하게 들어오는 해예요. 자격·기술이 돈이 돼요.',love:'바빠서 연애가 뒷전이 되기 쉬워요. 짧아도 진심 어린 시간을 내세요.',body:'힘을 많이 쓰는 해라 쉼이 필요해요. 주말 하루는 꼭 쉬세요.',tip:'정상은 한 걸음씩 가는 사람에게 열려요. 오늘 한 걸음이면 충분해요.'},
+ {money:'사람을 통해 돈이 들어와요. 소개와 추천을 소중히 하세요.',love:'귀인 같은 인연이 나타나요. 주변의 소개팅·모임을 마다하지 마세요.',body:'마음이 편하니 몸도 편한 해예요. 좋은 사람과 자주 웃으세요.',tip:'받은 도움은 꼭 갚으세요. 귀인은 돌고 돌아 다시 와요.'},
+ {money:'재물운이 가장 좋은 해예요. 수입이 늘고 모을 기회가 많아요.',love:'넉넉한 마음이 매력이 돼요. 베풀수록 사랑받아요.',body:'잘 먹고 잘 쉬면 기운이 넘쳐요. 과식만 조심하세요.',tip:'들어오는 만큼 새지 않게 관리하는 것이 올해의 숙제예요.'},
+ {money:'욕심을 부리면 새는 해예요. 투자·보증·동업은 피하세요.',love:'흔들리는 마음을 붙잡아 주는 사람이 진짜 인연이에요.',body:'신경을 많이 써서 지치기 쉬워요. 걱정은 적고, 잠은 충분히.',tip:'지키는 것이 버는 것이에요. 무리하지 않으면 무사히 지나가요.'},
+ {money:'승진·합격과 함께 수입도 올라가는 해예요.',love:'자신감이 생기니 매력도 올라가요. 좋은 인연이 따라와요.',body:'바빠도 활력이 넘쳐요. 큰 도전을 앞두고 컨디션을 관리하세요.',tip:'올해는 크게 뛸 때예요. 시험·도전에 모든 힘을 모으세요.'}];
 const JUNG=['사람 사이가 부드러워 협력할 일이 많아요.','집안에 기쁜 소식이 들어와요.','이동·이사·여행 운이 있어 바깥에서 기회를 만나요.','말 한마디가 복도 되고 화도 되니 말을 아끼세요.','건강을 챙기면 모든 일이 순조로워요.','문서·계약 운이 좋으니 중요한 서류는 이 해에 정리하세요.'];
 const HA=['끝맺음이 좋아 연말에 웃어요.','시작보다 마무리에 공을 들이면 한 해가 빛나요.','작은 것을 지키면 큰 것이 따라와요.'];
 const MONTH_TXT={
@@ -115,7 +180,7 @@ function tojeong(luY,luM,luD,age){
   const r=rng(`tj${sang}${jung}${ha}`),months=[];
   const pg=[.45,.38,.4,.36,.46,.44,.26,.42][sang-1]+(jung===5||jung===6?.04:0),pc=sang===7?.34:.18;
   for(let m=1;m<=12;m++){const x=rng(`tjm${sang}${jung}${ha}-${m}`)(),tone=x<pg?'g':x<1-pc?'n':'c';const pool=MONTH_TXT[tone].filter(t=>!months.some(o=>o.t===t));months.push({m,tone,t:pick(r,pool.length?pool:MONTH_TXT[tone])})}
-  return {sang,jung,ha,code:`${sang}${jung}${ha}`,title:SANG[sang-1][0],sum:SANG[sang-1][1],mid:JUNG[jung-1],end:HA[ha-1],months}}
+  return {x:SANG_X[sang-1],sang,jung,ha,code:`${sang}${jung}${ha}`,title:SANG[sang-1][0],sum:SANG[sang-1][1],mid:JUNG[jung-1],end:HA[ha-1],months}}
 
 // ---------- 꿈해몽 ----------
 // [찾는 말들, 길흉(1 길몽 · 0 보통 · -1 주의), 풀이, 설이의 조언]
@@ -157,7 +222,7 @@ const DREAMS=[
  ['교통사고|사고',-1,'급하게 가고 있다는 경고예요.','오늘은 한 박자 천천히 가세요.'],
  ['화장실',0,'참아 온 감정을 털어내고 싶다는 뜻이에요.','털어놓을 사람을 만나 보세요.'],
  ['싸우|싸웠|싸움|때리|때렸',0,'답답한 마음을 풀고 싶은 꿈이에요. 이기면 일이 잘 풀려요.','마음속 할 말을 정리해 보세요.'],
- ['울었|우는|울고|펑펑|눈물',1,'꿈에서 펑펑 울면 근심이 풀리는 길몽이에요.','곧 마음이 가벼워져요.'],
+ ['울었|울고|울면서|우는 꿈|흐느|펑펑|눈물',1,'꿈에서 펑펑 울면 근심이 풀리는 길몽이에요.','곧 마음이 가벼워져요.'],
  ['웃었|웃는|웃고|웃음',0,'꿈속 큰 웃음은 오히려 작은 다툼을 조심하라는 뜻이기도 해요.','오늘은 농담을 아끼세요.'],
  ['학교|교실|선생님',0,'배움과 평가, 과거의 숙제를 뜻해요.','다시 배우고 싶은 걸 시작해 보세요.'],
  ['군대|군인',0,'규칙과 책임, 버텨야 할 일을 뜻해요.','루틴을 지키면 힘이 붙어요.'],
@@ -192,10 +257,13 @@ const DREAMS=[
  ['로또|복권|당첨',0,'기대와 욕심이 큰 상태예요. 꿈 자체는 작은 행운 정도예요.','큰 기대보다 작은 기쁨을 찾으세요.']];
 // 한 글자 상징(해·말·물·새…)은 낱말 경계와 조사를 확인해 '해요·말했어요·물건·새로운'에 걸리지 않게
 const JOSA='(?=(이|가|을|를|은|는|에|도|만|랑|과|와|의|꿈|들|처럼|까지|한테|\\s|$|[^가-힣]))';
-function findKey(t,k){if(k.length>1){const i=t.indexOf(k);return i}const m=new RegExp('(^|[^가-힣])'+k+JOSA).exec(t);return m?m.index+m[1].length:-1}
-const LABEL={'쫓기':'쫓기는 꿈','전남친':'전 애인','하늘을 나':'하늘을 나는 꿈','떨어지':'떨어지는 꿈','죽었':'죽음','울었':'우는 꿈','웃었':'웃는 꿈','벗고':'알몸','먹었':'먹는 꿈','길을 잃':'길 잃는 꿈','물에 빠':'물에 빠지는 꿈','갇히':'갇히는 꿈','머리카락':'머리카락','싸우':'싸우는 꿈','말':'말(馬)','엘리베이터':'엘리베이터·계단','교통사고':'사고','로또':'복권','이빨':'이빨'};
+function findKey(t,k){if(k.length>1){let i=t.indexOf(k);while(i>0&&/[가-힣]/.test(t[i-1]))i=t.indexOf(k,i+1);return i}const m=new RegExp('(^|[^가-힣])'+k+JOSA).exec(t);return m?m.index+m[1].length:-1}
+if(typeof DREAMS_MORE!=='undefined')DREAMS.push(...DREAMS_MORE);
+const LABEL={'고양이에게':'고양이에게 할퀴는 꿈','개에게 물':'개에게 물리는 꿈','뱀에게 물':'뱀에게 물리는 꿈','나를 죽이':'누가 나를 해치려는 꿈','누군가를 죽':'누군가를 해치는 꿈','달리':'달리는 꿈','넘어지':'넘어지는 꿈','찾아다니':'찾아다니는 꿈','잃어버리':'잃어버리는 꿈','주웠':'줍는 꿈','훔치':'훔치는 꿈','구해':'누군가를 구하는 꿈','못 움직':'가위눌림','말을 못':'말이 안 나오는 꿈','소리 지르':'소리 지르는 꿈','불이 나':'집에 불나는 꿈','꽃이 지':'꽃이 지는 꿈','깨진':'깨지는 꿈','눈이 안 보':'눈이 안 보이는 꿈','머리가 빠':'머리 빠지는 꿈','살이 찌':'살찌는 꿈','살이 빠':'살 빠지는 꿈','다치':'다치는 꿈','아프':'아픈 꿈','임신했':'임신','물이 새':'물이 새는 꿈','문이 안 열':'갇히는 꿈','길이 막':'길이 막히는 꿈','연락이 오':'연락 오는 꿈','결혼식에 늦':'결혼식에 늦는 꿈','아기를 낳':'출산','돈을 받':'돈 받는 꿈','돈을 주':'돈 주는 꿈','선물을 받':'선물 받는 꿈','도움을 받':'도움 받는 꿈','집을 사':'집 사는 꿈','차를 사':'차 사는 꿈','핸드폰이 깨':'폰 깨지는 꿈','핸드폰을 잃':'폰 잃어버리는 꿈','신발을 잃':'신발 잃어버리는 꿈','새 신발':'새 신발','옷이 찢':'옷이 찢어지는 꿈','시험을 잘':'시험 잘 보는 꿈','시험을 망':'시험 망치는 꿈','강아지를 키우':'강아지 키우는 꿈','하늘에서 떨어':'하늘에서 떨어지는 꿈','엘리베이터가 떨어':'엘리베이터 추락','전 애인과 결혼':'전 애인과 결혼하는 꿈','이사를 가':'이사','길을 건너':'길 건너는 꿈','계단을 오르':'계단 오르는 꿈','숨었':'숨는 꿈','지각':'지각','바람피':'바람피우는 꿈','바람이 불':'바람','배를 타':'배','밤송이':'밤(열매)','종소리':'종소리','불합격':'불합격','누군가를':'누군가를 해치는 꿈','나를':'쫓기는 꿈','쫓기':'쫓기는 꿈','전남친':'전 애인','하늘을 나':'하늘을 나는 꿈','떨어지':'떨어지는 꿈','죽었':'죽음','울었':'우는 꿈','웃었':'웃는 꿈','벗고':'알몸','먹었':'먹는 꿈','길을 잃':'길 잃는 꿈','물에 빠':'물에 빠지는 꿈','갇히':'갇히는 꿈','머리카락':'머리카락','싸우':'싸우는 꿈','말':'말(馬)','엘리베이터':'엘리베이터·계단','교통사고':'사고','로또':'복권','이빨':'이빨'};
 function dreamRead(text){const t=String(text||'').replace(/\s+/g,' ');const hits=[];
-  DREAMS.forEach(d=>{let best=-1,bk='';d[0].split('|').forEach(x=>{const i=findKey(t,x);if(i>=0&&(best<0||i<best)){best=i;bk=x}});if(best>=0)hits.push({k:LABEL[d[0].split('|')[0]]||d[0].split('|')[0],type:d[1],m:d[2],a:d[3],pos:best})});
+  DREAMS.forEach(d=>{let best=-1,bk='';d[0].split('|').forEach(x=>{const i=findKey(t,x);if(i>=0&&(best<0||i<best)){best=i;bk=x}});if(best>=0)hits.push({len:bk.length,k:LABEL[d[0].split('|')[0]]||d[0].split('|')[0],type:d[1],m:d[2],a:d[3],pos:best})});
+  const inside=(a,b)=>a!==b&&a.pos>=b.pos&&a.pos+a.len<=b.pos+b.len&&a.len<b.len;
+  const kept=hits.filter(h=>!hits.some(o=>inside(h,o)));hits.length=0;hits.push(...kept);
   hits.sort((a,b)=>a.pos-b.pos);const top=hits.slice(0,3);const score=top.reduce((s,x)=>s+x.type,0);
   const verdict=!top.length?null:score>=1?['길몽','🌟 좋은 꿈이에요']:score<=-1?['조심몽','🌙 마음을 돌보라는 꿈이에요']:['보통 꿈','🌤️ 마음을 비춰 주는 꿈이에요'];
   return {top,verdict}}
@@ -213,12 +281,13 @@ function birthForm(btn){const p=P()||{};const y=p.y||1998,m=p.m||1,d=p.d||1;
     <div class="bfrow"><select id="byIn">${Array.from({length:91},(_,i)=>2015-i).map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('')}</select><span>년</span>
     <select id="bmIn">${Array.from({length:12},(_,i)=>i+1).map(v=>`<option ${v===m?'selected':''}>${v}</option>`).join('')}</select><span>월</span>
     <select id="bdIn">${Array.from({length:31},(_,i)=>i+1).map(v=>`<option ${v===d?'selected':''}>${v}</option>`).join('')}</select><span>일</span></div>
+    <div class="chips" id="sexSel"><span class="kw" style="align-self:center">성별(대운 계산)</span><button class="chip" data-sex="m" aria-pressed="${p.sex==='m'}">남</button><button class="chip" data-sex="f" aria-pressed="${p.sex==='f'}">여</button></div>
     <select id="bhIn" class="wide">${HOURS.map(([n,v])=>`<option value="${v}" ${String(p.h??'')===String(v)?'selected':''}>태어난 시간: ${n}</option>`).join('')}</select>
     <label class="rem"><input type="checkbox" id="remIn" ${p.y?'checked':''}> 이 폰에 기억하기 (밖으로 보내지 않아요)</label>
     <button class="gold" id="goBtn">${btn}</button></div>`}
-function wireBirth(){const sel=$('#calSel');sel.onclick=e=>{const b=e.target.closest('[data-cal]');if(!b)return;sel.querySelectorAll('[data-cal]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));sel.querySelector('.lp').hidden=b.dataset.cal!=='lunar'}}
+function wireBirth(){const sx=$('#sexSel');if(sx)sx.onclick=e=>{const b=e.target.closest('[data-sex]');if(!b)return;sx.querySelectorAll('[data-sex]').forEach(x=>x.setAttribute('aria-pressed',String(x===b&&x.getAttribute('aria-pressed')!=='true')))};const sel=$('#calSel');sel.onclick=e=>{const b=e.target.closest('[data-cal]');if(!b)return;sel.querySelectorAll('[data-cal]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));sel.querySelector('.lp').hidden=b.dataset.cal!=='lunar'}}
 function readBirth(){const cal=$('#calSel [aria-pressed=true]').dataset.cal,y=+$('#byIn').value,m=+$('#bmIn').value,d=+$('#bdIn').value,hv=$('#bhIn').value,h=hv===''?null:+hv,leap=cal==='lunar'&&$('#leapIn').checked;
-  const p={cal,y,m,d,h,leap};if($('#remIn').checked)saveP(p);else saveP(null);
+  const sxb=document.querySelector('#sexSel [aria-pressed=true]'),sex=sxb?sxb.dataset.sex:'';const p={cal,y,m,d,h,leap,sex};if($('#remIn').checked)saveP(p);else saveP(null);
   let sy=y,sm=m,sd=d;if(cal==='lunar'){const j=C.fromLunar(y,m,d,leap);if(j==null)return null;const t=C.ymd(j);sy=t.y;sm=t.m;sd=t.d}
   else{const t=C.ymd(C.jdn(y,m,d));if(t.m!==m){toast('없는 날짜예요. 날짜를 다시 골라 주세요');return null}}
   return {...p,sy,sm,sd}}
@@ -253,7 +322,7 @@ function openSaju(){$('#fortIn').innerHTML=`${back}<h2>📜 사주 풀이</h2><p
   wireBirth();$('#goBtn').onclick=()=>{const b=readBirth();if(!b)return;showSaju(b)};say('태어난 날을 알려 주시면, 타고난 기운을 읽어 드릴게요.',4)}
 function pillarHtml(p,lab){if(!p)return `<div class="pl"><span class="pk">${lab}</span><b class="nil">?</b><b class="nil">?</b><span class="pe">모름</span></div>`;
   return `<div class="pl"><span class="pk">${lab}</span><b style="color:${ELC[GAN_EL[p.g]]}">${C.GANH[p.g]}<small>${C.GAN[p.g]}</small></b><b style="color:${ELC[JI_EL[p.j]]}">${C.JIH[p.j]}<small>${C.JI[p.j]}</small></b><span class="pe">${EL[GAN_EL[p.g]]}·${EL[JI_EL[p.j]]}</span></div>`}
-function showSaju(b){const p=C.saju(b.sy,b.sm,b.sd,b.h),R=sajuRead(p),il=R.il,max=Math.max(...R.cnt);
+function showSaju(b){const p=C.saju(b.sy,b.sm,b.sd,b.h),R=sajuRead(p),il=R.il,max=Math.max(...R.cnt),SS=sinsal(p),DW=daewoon(b,p),M27=months2027(p),AGE=+today().slice(0,4)-b.sy+1;
   const strongTxt=R.strong>=.5?'기운이 강한 편이에요(신강). 스스로 밀고 나가는 힘이 좋아요.':'기운이 섬세한 편이에요(신약). 좋은 사람·환경과 함께할 때 크게 빛나요.';
   const lc=LUCK_COLOR[R.minE];
   const html=`${back}<h2>📜 사주 풀이</h2><p class="kw">${b.cal==='lunar'?`음력 ${b.y}.${b.leap?'윤':''}${b.m}.${b.d} (양력 ${b.sy}.${b.sm}.${b.sd})`:`양력 ${b.sy}.${b.sm}.${b.sd}`} · ${b.h==null?'시간 모름':HOURS.find(x=>String(x[1])===String(b.h))[0]}</p>
@@ -267,6 +336,16 @@ function showSaju(b){const p=C.saju(b.sy,b.sm,b.sd,b.h),R=sajuRead(p),il=R.il,ma
    <div class="blk"><b>💼 일·적성</b><p>잘 맞는 일: ${esc(il.j)}. ${esc(R.work)}</p></div>
    <div class="blk"><b>💰 재물</b><p>${esc(R.money)}</p></div>
    <div class="sum"><b class="serif" style="color:var(--gold2)">🐑 2027년 정미(丁未)년 흐름</b><p><b>${R.y1}</b> · ${SIP[R.y1]}: ${esc(YEAR2027[R.y1])}</p>${R.y2!==R.y1?`<p class="kw">땅의 기운은 ${R.y2}(${SIP[R.y2]})이라, ${esc(YEAR2027[R.y2].split('.')[0])}.</p>`:''}</div>
+   <div class="blk"><b>🤝 사람·관계</b><p>${esc(ILGAN_X[R.dg][0])}</p></div>
+   <div class="blk"><b>🧭 열 가지 기운(십성)</b><div class="sipg">${Object.keys(SIP_DESC).map(k=>`<span class="${R.sipCnt[k]?'on':''}"><b>${k}</b>${R.sipCnt[k]||0}</span>`).join('')}</div>
+    <p>${(()=>{const top=Object.entries(R.sipCnt).sort((a,b)=>b[1]-a[1]).slice(0,2);return '두드러지는 기운 · '+top.map(([k])=>`<b>${k}</b>(${SIP_DESC[k]})`).join(', ')})()}</p></div>
+   ${SS.length?`<div class="blk"><b>✨ 타고난 특별한 기운(신살)</b>${SS.map(k=>`<p><b>${k==='귀인'?'천을귀인':k+'살'}</b> · ${SINSAL[k]}</p>`).join('')}</div>`:''}
+   ${DW?`<div class="blk"><b>🛤️ 10년마다 바뀌는 큰 흐름(대운)</b><p class="kw">${DW.fwd?'순행':'역행'} · 대운수 ${DW.start} · 지금 ${AGE}세(한국 나이)</p>
+     <div class="dwg">${DW.list.map((x,i)=>{const now=AGE>=x.age&&(i===DW.list.length-1||AGE<DW.list[i+1].age);return `<div class="dw${now?' now':''}"><small>${x.age}세~</small><b style="color:${ELC[GAN_EL[x.p.g]]}">${C.GANH[x.p.g]}</b><b style="color:${ELC[JI_EL[x.p.j]]}">${C.JIH[x.p.j]}</b><small>${x.sip}</small></div>`}).join('')}</div>
+     ${(()=>{const cur=[...DW.list].reverse().find(x=>AGE>=x.age);return cur?`<p>지금은 <b>${cur.sip} 대운</b>: ${DAEWOON_SIP[cur.sip]}.</p>`:`<p>첫 대운은 ${DW.start}세부터 시작해요.</p>`})()}</div>`
+     :`<div class="blk"><b>🛤️ 대운</b><p class="kw">성별을 고르시면 10년마다 바뀌는 큰 흐름도 봐 드려요.</p></div>`}
+   <div class="blk"><b>📅 2027년 달마다 흐름</b><div class="mgrid">${M27.map(x=>`<div class="mo"><b>${x.n}</b><span style="color:${{g:'#7fd49a',n:'#e2c37a',c:'#f08a8a'}[x.tone]}">${x.sip}</span><p>${esc(x.t)}</p></div>`).join('')}</div></div>
+   <div class="blk"><b>🐶 설이 도사의 한마디</b><p>${esc(ILGAN_X[R.dg][1])}</p></div>
    <div class="blk"><b>🍀 기운을 채워 주는 것</b><div class="lucky"><span><i style="background:${lc[1]}"></i>${lc[0]}</span><span>${LUCK_DIR[R.minE]}</span><span>${LUCK_FOOD[R.minE]}</span></div></div>
    <p class="dogsay">🐶 사주는 정해진 운명이 아니라 타고난 지도예요. 길은 당신이 걸어요. 멍.</p>`;
   last={title:'사주 풀이',sub:`${il.e} ${C.GAN[R.dg]}${EL[R.de]} · ${il.n}의 사람`,lines:[il.s,`강점: ${il.g}`,`2027년 ${R.y1}: ${YEAR2027[R.y1].split('.')[0]}.`,`행운: ${lc[0]} · ${LUCK_DIR[R.minE]}`],dog:'사주는 타고난 지도예요. 길은 당신이 걸어요.',
@@ -280,6 +359,8 @@ function showTojeong(b){const L=b.cal==='lunar'?{y:b.y,m:b.m,d:b.d}:C.toLunar(b.
   const tc={g:'#7fd49a',n:'#e2c37a',c:'#f08a8a'},tn={g:'좋음',n:'보통',c:'조심'};
   const html=`${back}<h2>🐉 2027 신년 신수</h2><p class="kw">음력 ${L.y}.${L.m}.${L.d}생 · 2027년 ${age}세 · 괘 ${T.code}</p>
    <div class="sum"><b class="serif" style="color:var(--gold2);font-size:20px">「${esc(T.title)}」</b><p>${esc(T.sum)} ${esc(T.mid)} ${esc(T.end)}</p></div>
+   <div class="blk"><b>💰 재물</b><p>${esc(T.x.money)}</p></div><div class="blk"><b>💗 애정</b><p>${esc(T.x.love)}</p></div>
+   <div class="blk"><b>🌿 컨디션</b><p>${esc(T.x.body)}</p></div><div class="blk"><b>🐶 설이 도사의 조언</b><p>${esc(T.x.tip)}</p></div>
    <div class="blk"><b>달마다 보는 2027년</b><div class="mgrid">${T.months.map(x=>`<div class="mo"><b>${x.m}월</b><span style="color:${tc[x.tone]}">${tn[x.tone]}</span><p>${esc(x.t)}</p></div>`).join('')}</div></div>
    <p class="kw">※ 괘는 토정비결 계산법(나이·태세수, 월건수, 일진수)으로 뽑았고, 풀이 글은 설이네가 새로 썼어요.</p>
    <p class="dogsay">🐶 좋은 달엔 힘껏, 조심할 달엔 쉬어 가요. 설이가 1년 내내 응원할게요.</p>`;
@@ -306,6 +387,45 @@ function showDream(text){const R=dreamRead(text);
   render(html);$('#againDream').onclick=()=>openDream('');
   say(R.top.length?`${R.verdict[1]}. ${R.top[0].m}`:'꿈은 마음을 비추는 거울이에요.',5)}
 
+// 사주 궁합
+const GANHAP=[[0,5],[1,6],[2,7],[3,8],[4,9]];
+function gunghapCalc(a,b){const pa=C.saju(a.sy,a.sm,a.sd,null),pb=C.saju(b.sy,b.sm,b.sd,null),ra=sajuRead(pa),rb=sajuRead(pb),notes=[];let sc=58;
+  const ga=pa.day.g,gb=pb.day.g,ea=GAN_EL[ga],eb=GAN_EL[gb];
+  if(pairIn(GANHAP,ga,gb)){sc+=18;notes.push(['💞 마음이 하나로 묶이는 합(合)',`두 분의 일간 ${C.GAN[ga]}·${C.GAN[gb]}은 서로 끌어당기는 짝이에요. 처음 만나도 오래 안 사람처럼 편해요.`])}
+  else if(ea===eb){sc+=8;notes.push(['🤝 닮은 기운',`둘 다 ${EL[ea]} 기운이라 생각과 속도가 비슷해요. 친구 같은 연인이 되기 쉬워요. 다만 고집이 부딪히면 둘 다 안 물러서요.`])}
+  else if((ea+1)%5===eb||(eb+1)%5===ea){sc+=12;const meGive=(ea+1)%5===eb;notes.push(['🌱 서로 살려 주는 상생',`${meGive?'당신이 그 사람을':'그 사람이 당신을'} 키워 주는 관계예요. 함께 있으면 ${meGive?'그 사람이':'당신이'} 자꾸 성장해요.`])}
+  else{sc-=4;notes.push(['⚡ 서로 다른 기운',`${EL[ea]}와 ${EL[eb]}는 서로 다듬는 관계예요. 다툼도 있지만, 그만큼 서로를 단단하게 만들어요.`])}
+  const da=pa.day.j,db=pb.day.j;
+  if(pairIn(YUKHAP,da,db)){sc+=12;notes.push(['🏡 생활이 잘 맞는 육합','함께 사는 리듬(일지)이 잘 맞아요. 같이 밥 먹고 쉬는 시간이 편안한 사이예요.'])}
+  else if(grp(da)===grp(db)&&da!==db){sc+=9;notes.push(['🔗 같은 편인 삼합','생활 방향이 같은 팀이에요. 목표를 함께 정하면 힘이 커져요.'])}
+  else if(pairIn(CHUNG,da,db)){sc-=9;notes.push(['🌪️ 생활 리듬 충돌(충)','생활 습관이 정반대일 수 있어요. 서로의 루틴을 존중하는 규칙을 정하면 오히려 자극이 돼요.'])}
+  const ya=pa.year.j,yb=pb.year.j;
+  if(pairIn(YUKHAP,ya,yb)||(grp(ya)===grp(yb)&&ya!==yb)){sc+=7;notes.push(['🐾 띠 궁합 좋음',`${ANIMAL[ya]}띠와 ${ANIMAL[yb]}띠는 잘 어울리는 띠예요.`])}
+  else if(pairIn(CHUNG,ya,yb)){sc-=6;notes.push(['🐾 띠는 티격태격',`${ANIMAL[ya]}띠와 ${ANIMAL[yb]}띠는 부딪히기 쉬운 띠예요. 그래도 띠는 큰 흐름일 뿐, 노력이 더 커요.`])}
+  else if(pairIn(WONJIN,ya,yb)){sc-=3;notes.push(['🐾 띠 원진','괜히 서운한 감정이 쌓이기 쉬워요. 서운한 건 그때그때 말로 풀어요.'])}
+  const fill1=rb.maxE===ra.minE,fill2=ra.maxE===rb.minE;
+  if(fill1||fill2){sc+=fill1&&fill2?12:7;notes.push(['🧩 서로의 빈칸을 채워요',fill1&&fill2?'둘 다 상대에게 없는 기운을 갖고 있어요. 서로가 서로의 약이 되는 보기 드문 조합이에요.':fill1?`당신에게 부족한 ${EL[ra.minE]} 기운을 상대가 채워 줘요.`:`상대에게 부족한 ${EL[rb.minE]} 기운을 당신이 채워 줘요.`])}
+  sc=Math.max(42,Math.min(97,Math.round(sc)));
+  const v=sc>=85?['천생연분','말 안 해도 통하는 인연이에요. 놓치지 마세요.']:sc>=72?['좋은 인연','서로를 편하게 해 주는 사이예요. 표현을 아끼지 마세요.']:sc>=60?['노력하면 좋은 사이','다른 점이 매력이 되는 사이예요. 대화가 열쇠예요.']:['티격태격 성장형','부딪히며 크는 사이예요. 규칙과 배려가 있으면 오래 가요.'];
+  return {sc,v,notes,ia:ILGAN[ga],ib:ILGAN[gb],ga,gb}}
+function openGunghap(){const p=P()||{};const f=(id,y,m,d)=>`<div class="bfrow"><select id="${id}y">${Array.from({length:91},(_,i)=>2015-i).map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('')}</select><span>년</span>
+    <select id="${id}m">${Array.from({length:12},(_,i)=>i+1).map(v=>`<option ${v===m?'selected':''}>${v}</option>`).join('')}</select><span>월</span>
+    <select id="${id}d">${Array.from({length:31},(_,i)=>i+1).map(v=>`<option ${v===d?'selected':''}>${v}</option>`).join('')}</select><span>일</span></div>`;
+  $('#fortIn').innerHTML=`${back}<h2>💞 사주 궁합</h2><p class="kw">두 사람의 생일(양력)로 일간·일지·띠·오행을 맞춰 봐요. 이름은 받지 않아요.</p>
+   <div class="bf"><div class="lab">나</div>${f('ga',p.cal==='solar'&&p.y?p.y:1998,p.cal==='solar'&&p.m?p.m:1,p.cal==='solar'&&p.d?p.d:1)}<div class="lab">그 사람</div>${f('gb',1998,1,1)}
+   <label class="rem"><input type="checkbox" id="gLunar"> 둘 다 음력으로 입력했어요</label><button class="gold" id="goBtn">궁합 보기</button></div>`;
+  $('#goBtn').onclick=()=>{const rd=id=>{let y=+$('#'+id+'y').value,m=+$('#'+id+'m').value,d=+$('#'+id+'d').value;if($('#gLunar').checked){const t=C.ymd(C.fromLunar(y,m,d));return {sy:t.y,sm:t.m,sd:t.d}}return {sy:y,sm:m,sd:d}};showGunghap(rd('ga'),rd('gb'))};
+  say('두 분의 생일을 알려 주세요. 기운이 얼마나 잘 맞는지 봐 드릴게요.',4)}
+function showGunghap(a,b){const R=gunghapCalc(a,b);
+  const html=`${back}<h2>💞 사주 궁합</h2><div class="sum" style="text-align:center"><div class="gscore">${R.sc}<small>점</small></div><b class="serif" style="color:var(--gold2);font-size:20px">${R.v[0]}</b><p>${R.v[1]}</p>
+     <p class="kw">${R.ia.e} 당신: ${C.GAN[R.ga]}·${R.ia.n} &nbsp;×&nbsp; ${R.ib.e} 그 사람: ${C.GAN[R.gb]}·${R.ib.n}</p></div>
+   ${R.notes.map(n=>`<div class="blk"><b>${n[0]}</b><p>${esc(n[1])}</p></div>`).join('')}
+   <div class="blk"><b>💗 그 사람의 연애 스타일</b><p>${esc(R.ib.l)}</p></div>
+   <div class="blk"><b>🤝 둘이 잘 지내는 법</b><p>${esc({천생연분:'편하다고 표현을 줄이면 안 돼요. 고마움은 매일 말로 하세요.','좋은 인연':'함께하는 취미 하나를 만들면 더 단단해져요.','노력하면 좋은 사이':'서로 다른 점을 목록으로 적어 보고 웃어 보세요. 다름이 매력이 돼요.','티격태격 성장형':'다툼에도 규칙을 정하세요. 잠들기 전에는 꼭 화해하기.'}[R.v[0]])}</p></div>
+   <p class="dogsay">🐶 궁합은 출발선일 뿐, 결승선은 두 사람이 같이 그려요. 멍.</p>`;
+  last={title:'사주 궁합',sub:`${R.sc}점 · ${R.v[0]}`,lines:[R.v[1],...R.notes.map(n=>n[0].replace(/^\S+ /,'')+': '+n[1])].slice(0,5),dog:'궁합은 출발선일 뿐, 결승선은 두 사람이 같이 그려요.',
+    text:`[설이네 점집] 사주 궁합 ${R.sc}점 · ${R.v[0]}\n${R.v[1]}\n${R.notes.map(n=>'· '+n[0]+': '+n[1]).join('\n')}`};
+  render(html);say(`두 분의 궁합은 ${R.sc}점, ${R.v[0]}이에요.`,4)}
 // 공유 이미지(설이 흉상 · 이름·생일은 넣지 않음)
 async function shareImg(){if(!last)return;const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1d2350');bg.addColorStop(1,'#07080f');g.fillStyle=bg;g.fillRect(0,0,W,H);
@@ -326,11 +446,11 @@ async function shareImg(){if(!last)return;const W=1080,H=1920,c=document.createE
   if(dl){try{await dl.save({filename:'seol-fortune.png',data:blob});toast('저장했어요')}catch(e){}}else saveBlob(blob,'seol-fortune.png')}
 
 // 점집 메뉴(허브)
-const SERV=[['tarot','🔮','타로','속마음·재회·궁합'],['today','⭐','오늘의 운세','띠별·별자리'],['saju','📜','사주','타고난 기운·2027'],['tojeong','🐉','2027 신년 신수','토정비결식'],['dream','💭','꿈해몽','어젯밤 그 꿈']];
+const SERV=[['tarot','🔮','타로','속마음·재회·양자택일'],['gunghap','💞','사주 궁합','둘의 기운 점수'],['today','⭐','오늘의 운세','띠별·별자리'],['saju','📜','사주','타고난 기운·2027'],['tojeong','🐉','2027 신년 신수','토정비결식'],['dream','💭','꿈해몽','어젯밤 그 꿈']];
 function paintHub(){$('#hubIn').innerHTML=`<h2>🏮 설이네 점집</h2><p class="kw">설이 도사가 무엇을 봐 드릴까요?</p>
    <div class="hubg">${SERV.map(s=>`<button data-sv="${s[0]}"><b>${s[1]}</b><span>${s[2]}</span><small>${s[3]}</small></button>`).join('')}</div>
    <div class="menu" id="menuHub" style="margin-top:12px"></div>`;if(typeof paintMenus==='function')paintMenus()}
-function go(sv){show('#hub',false);if(sv==='tarot'){openSetup();return}show('#fortune',true);({today:()=>openToday(),saju:openSaju,tojeong:openTojeong,dream:()=>openDream('')})[sv]()}
+function go(sv){show('#hub',false);if(sv==='tarot'){openSetup();return}show('#fortune',true);({today:()=>openToday(),gunghap:openGunghap,saju:openSaju,tojeong:openTojeong,dream:()=>openDream('')})[sv]()}
 function openHub(){['#setup','#result','#history','#fortune'].forEach(x=>show(x,false));ST.phase='hub';paintHub();show('#hub',true);$('#topbtn').style.display='block';say('어서 오세요, 설이네 점집이에요. 무엇이 궁금하신가요?',4)}
 document.addEventListener('click',e=>{const s=e.target.closest('[data-sv]');if(s){go(s.dataset.sv);return}if(e.target.closest('[data-hub]'))openHub()});
 return {openHub,go,daily,sajuRead,tojeong,dreamRead,sipsung,DREAMS}

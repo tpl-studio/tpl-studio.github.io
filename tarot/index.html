@@ -54,7 +54,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .chip small{display:block;font-size:12px;opacity:.75;line-height:1.2}
 .back{min-height:34px;padding:0 12px;font-size:13px;margin:0 0 8px}
 .hubg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hubg button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);min-height:92px;text-align:left}
-.hubg button:first-child{grid-column:1/-1;background:linear-gradient(135deg,rgba(226,184,102,.22),rgba(255,255,255,.04))}.hubg b{font-size:26px;line-height:1}.hubg span{font-size:18px;font-family:"Gowun Batang",serif;color:var(--cream)}.hubg small{font-size:12px;color:var(--soft)}
+.hubg button:last-child:nth-child(even){grid-column:1/-1}.hubg button:first-child{grid-column:1/-1;background:linear-gradient(135deg,rgba(226,184,102,.22),rgba(255,255,255,.04))}.hubg b{font-size:26px;line-height:1}.hubg span{font-size:18px;font-family:"Gowun Batang",serif;color:var(--cream)}.hubg small{font-size:12px;color:var(--soft)}
 .zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.zgrid button{display:flex;flex-direction:column;align-items:center;padding:6px 2px;font-size:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);min-height:56px}
 .zgrid button b{font-size:20px}.zgrid button[aria-pressed=true]{background:rgba(226,184,102,.2);border-color:var(--gold)}
 .fhead{display:flex;gap:12px;align-items:center;margin-bottom:8px}.fhead .big{font-size:40px}.frow{padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.frow .fl{font-weight:700;margin-right:8px}.frow .st{color:var(--gold2);letter-spacing:1px}.frow p{margin:4px 0 0}
@@ -66,6 +66,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.pl{display:flex;flex-direction:column;align-items:center;padding:8px 0;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04)}
 .pl b{font-size:30px;font-family:"Gowun Batang",serif;line-height:1.15;display:flex;flex-direction:column;align-items:center}.pl b small{font-size:12px;color:var(--soft)}.pl .nil{color:var(--soft)}.pk{font-size:12px;color:var(--soft)}.pe{font-size:11px;color:var(--soft);margin-top:2px}
 .ob{display:grid;grid-template-columns:62px 1fr 22px;align-items:center;gap:8px;margin:6px 0;font-size:13px}.ob i{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;display:block}.ob em{display:block;height:100%;border-radius:6px}
+.gscore{font-family:"Gowun Batang",serif;font-size:64px;color:var(--gold2);line-height:1}.gscore small{font-size:20px;margin-left:2px}
+.sipg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}.sipg span{display:flex;flex-direction:column;align-items:center;padding:6px 0;border-radius:10px;background:rgba(255,255,255,.04);font-size:12px;color:var(--soft)}.sipg span b{font-size:13px;color:var(--ink)}.sipg span.on{background:rgba(226,184,102,.16);color:var(--gold2)}
+.dwg{display:flex;gap:4px;overflow-x:auto;margin:8px 0;padding-bottom:4px}.dw{flex:none;width:54px;display:flex;flex-direction:column;align-items:center;padding:6px 0;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)}
+.dw b{font-family:"Gowun Batang",serif;font-size:22px;line-height:1.15}.dw small{font-size:11px;color:var(--soft)}.dw.now{border-color:var(--gold);background:rgba(226,184,102,.18)}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.mo{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)}.mo b{margin-right:6px}.mo span{font-size:12px}.mo p{margin:4px 0 0;font-size:13px}
 .hot{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hot button{text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:16px;min-height:58px}
 .hot button small{display:block;font-size:12px;opacity:.75;margin-top:2px}.hot button[aria-pressed=true]{border-color:var(--gold);background:rgba(226,184,102,.16);box-shadow:0 0 0 1px var(--gold) inset}
@@ -205,6 +209,7 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 14px;border
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="fortune_cal.js"></script>
+<script src="fortune_dream.js"></script>
 <script src="fortune.js"></script>
 <script>
 {
