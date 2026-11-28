@@ -49,6 +49,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .chip{background:rgba(255,255,255,.04);border:1px solid var(--line);padding:0 13px;font-size:15px}
 .chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2a1f08}
 .chip small{display:block;font-size:12px;opacity:.75;line-height:1.2}
+.hot{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hot button{text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:16px;min-height:58px}
+.hot button small{display:block;font-size:12px;opacity:.75;margin-top:2px}.hot button[aria-pressed=true]{border-color:var(--gold);background:rgba(226,184,102,.16);box-shadow:0 0 0 1px var(--gold) inset}
+#more{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}#more summary{cursor:pointer;color:var(--soft);font-size:14px}
 .mode{padding:6px 12px;text-align:left}
 input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);min-height:44px}
 .go{width:100%;margin-top:16px;font-size:18px;min-height:52px}
@@ -150,11 +153,13 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 14px;border
 <section class="sheet" id="setup"><div class="wrap">
   <div class="menu" id="menuSetup"></div>
   <h2>무엇이 궁금하신가요?</h2>
-  <div class="lab">타로 방식</div><div class="chips" id="modes"></div>
-  <div class="lab">상담 주제</div><div class="chips" id="cats"></div>
-  <div class="lab">카드 방향</div><div class="chips" id="revs"><button class="chip" data-r="1">역방향 포함 <small>진짜 타로처럼 거꾸로 나올 수 있어요</small></button><button class="chip" data-r="0">정방향만 <small>처음이라면 편해요</small></button></div>
+  <div class="lab">🔥 많이 보는 상담</div><div class="hot" id="hot"></div>
+  <details id="more"><summary>다른 타로 방식 · 카드 방향</summary><div class="chips" id="modes" style="margin-top:8px"></div>
+  <div class="lab">카드 방향</div><div class="chips" id="revs"><button class="chip" data-r="1">역방향 포함 <small>진짜 타로처럼 거꾸로 나올 수 있어요</small></button><button class="chip" data-r="0">정방향만 <small>처음이라면 편해요</small></button></div></details>
+  <div id="catWrap"><div class="lab">상담 주제</div><div class="chips" id="cats"></div></div>
+  <div id="abWrap" hidden><div class="lab">두 가지 길 (선택)</div><div style="display:flex;gap:8px"><input type="text" id="ain" maxlength="8" placeholder="A: 예) 이직" autocomplete="off"><input type="text" id="bin" maxlength="8" placeholder="B: 예) 남기" autocomplete="off"></div></div>
   <div class="lab">직접 질문 (선택)</div><input type="text" id="qin" maxlength="60" placeholder="예: 이번 달에 이직해도 될까요?"><div class="chips" id="qsug" style="margin-top:8px"></div>
-  <div class="lab" style="margin-top:10px">그 사람 이름 (선택 · 별명이나 초성도 좋아요)</div><input type="text" id="whoin" maxlength="10" placeholder="예: 민준, ㅁㅈ, 그 선배" autocomplete="off"><div style="font-size:12px;color:var(--soft);margin-top:4px">이름은 이 폰에만 잠깐 쓰고, 상담 기록에는 남기지 않아요.</div>
+  <div id="whoWrap"><div class="lab" style="margin-top:10px">그 사람 이름 (선택 · 별명이나 초성도 좋아요)</div><input type="text" id="whoin" maxlength="10" placeholder="예: 민준, ㅁㅈ, 그 선배" autocomplete="off"><div style="font-size:12px;color:var(--soft);margin-top:4px">이름은 이 폰에만 잠깐 쓰고, 상담 기록에는 남기지 않아요.</div></div>
   <button class="gold go" id="shuffleBtn">설이에게 카드 섞어 달라고 하기</button>
 </div></section>
 <div id="focus"><div class="fp" id="fPos"></div><div class="fn"><span id="fName"></span><span class="dir" id="fDir"></span></div><p id="fText"></p><div class="ft">화면을 누르면 다음 카드</div></div>
@@ -341,16 +346,22 @@ DECK.forEach(c=>{if(c.arc==='minor'){const m=MINOR[c.id];if(m)Object.assign(c,{s
   else{const x=MAJX[c.num];Object.assign(c,{scene:x[0],cold:x[1],yes:x[2],timing:x[3]})}});
 /* ============ 2. 상담 방식 · 주제 ============ */
 const MODES=[
+ {id:'inner',hot:1,n:'💭 속마음 타로',d:'그 사람 생각·감정·행동',count:3,cat:'heart',pos:['그 사람의 생각','그 사람의 감정','그 사람의 행동']},
+ {id:'again',hot:1,n:'🔁 재회 타로',d:'다시 이어질 수 있을까',count:5,cat:'again',pos:['헤어진 이유','그 사람의 지금 마음','나의 지금 마음','다시 이어질 가능성','조언']},
+ {id:'yesno',hot:1,n:'⭕ 예/아니오',d:'한 장으로 바로 답',count:1,pos:['설이의 답']},
+ {id:'choice',hot:1,n:'⚖️ 양자택일',d:'A로 갈까 B로 갈까',count:5,pos:['지금 나의 상황','A를 고르면','A의 결과','B를 고르면','B의 결과']},
+ {id:'match',hot:1,n:'💑 궁합',d:'나 · 그 사람 · 우리',count:4,cat:'love',pos:['나의 마음','그 사람의 마음','두 사람의 흐름','앞으로의 관계']},
+ {id:'week',hot:1,n:'📅 이번 주 운세',d:'월~수 · 목~금 · 주말',count:3,cat:'all',pos:['월~수','목~금','주말']},
+ {id:'year',hot:1,n:'🎍 2027 신년',d:'1월~12월 월별 운세',count:12,cat:'all',pos:["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"]},
  {id:'one',n:'원 카드',d:'오늘의 한 장',count:1,pos:['오늘의 메시지']},
  {id:'three',n:'쓰리 카드',d:'과거 · 현재 · 미래',count:3,pos:['과거','현재','미래']},
  {id:'five',n:'파이브 카드',d:'상황 · 장애물 · 조언 · 주변 · 결과',count:5,pos:['현재 상황','장애물','조언','주변 상황','결과']},
  {id:'celtic',n:'켈틱 크로스',d:'열 장 종합 상담',count:10,pos:['현재','가로막는 것','바탕','지나간 일','바라는 것','가까운 미래','나 자신','주변 환경','희망과 두려움','최종 결과']},
- {id:'year',n:'🎍 2027 신년 타로',d:'1월~12월 월별 운세',count:12,cat:'all',pos:["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"]},
- {id:'match',n:'💑 궁합',d:'나 · 그 사람 · 우리',count:4,cat:'love',pos:['나의 마음','그 사람의 마음','두 사람의 흐름','앞으로의 관계']},
  {id:'free',n:'자유 선택',d:'끌리는 만큼 1~5장',count:5,free:true,pos:['첫 번째','두 번째','세 번째','네 번째','다섯 번째']}];
+const MODE=id=>MODES.find(m=>m.id===id);
 const QSUG={love:['그 사람도 나를 좋아할까요?','이번 달에 새 인연이 생길까요?','지금 고백해도 될까요?'],again:['그 사람이 다시 연락할까요?','재회할 수 있을까요?','먼저 연락해도 될까요?'],heart:['그 사람은 지금 나를 어떻게 생각할까요?','왜 연락이 뜸해졌을까요?','그 사람 마음에 내가 있을까요?'],
  money:['이번 달 돈 흐름은 어떨까요?','부수입을 시작해도 될까요?','저축을 늘릴 수 있을까요?'],work:['이직해도 될까요?','이번 면접 잘 될까요?','지금 회사에서 인정받을 수 있을까요?'],biz:['새 사업을 시작해도 될까요?','이번 계획은 잘 될까요?','동업해도 될까요?'],
- rel:['그 친구와 화해할 수 있을까요?','새 모임에 잘 어울릴 수 있을까요?','가족과 사이가 좋아질까요?'],today:['오늘 나에게 필요한 말은?','오늘 조심할 건 뭘까요?'],future:['3개월 뒤 나는 어떤 모습일까요?','올해 남은 운은 어떨까요?'],all:['요즘 내 운의 흐름은?','지금 가장 신경 써야 할 건?']};
+ rel:['그 친구와 화해할 수 있을까요?','새 모임에 잘 어울릴 수 있을까요?','가족과 사이가 좋아질까요?'],today:['오늘 나에게 필요한 말은?','오늘 조심할 건 뭘까요?'],choice:['이직할까, 남을까?','고백할까, 기다릴까?','이 사람일까, 저 사람일까?'],yesno:['연락해도 될까요?','이번엔 잘 될까요?','그 사람도 나를 좋아할까요?'],week:['이번 주 조심할 날은?','이번 주 좋은 일이 생길까요?'],future:['3개월 뒤 나는 어떤 모습일까요?','올해 남은 운은 어떨까요?'],all:['요즘 내 운의 흐름은?','지금 가장 신경 써야 할 건?']};
 const CATS=[['love','연애운','love'],['again','재회운','love'],['heart','상대방의 마음','love'],['money','금전운','money'],['work','직장운','work'],['biz','사업운','money'],['rel','인간관계','rel'],['today','오늘의 운세','gen'],['future','미래운','gen'],['all','종합운세','gen']];
 
 /* ============ 3. 추첨 엔진 (중복 없음 · 방향은 확률) ============ */
@@ -361,9 +372,21 @@ function shuffleDeck(){const d=DECK.map((c,i)=>({i,rev:REV_ON&&rng()<0.35}));for
 const pickOne=a=>a[Math.floor(rng()*a.length)];
 const field=(c,cat,rev)=>{const f=CATS.find(x=>x[0]===cat)[2];const base=f==='gen'?(rev?c.rev:c.up):c[f];return rev&&f!=='gen'?`${base} 다만 역방향이라 이런 면도 살펴보세요: ${c.rev}`:base};
 const josa=(w,a,b)=>{const ch=w[w.length-1];if(/[0-9]/.test(ch))return w+('136780'.includes(ch)?a:b);const c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c<11172&&c%28?a:b)};
-const MONTH=/^(\d+)월$/,PAST=/과거|지나간|바탕/,NOW=/현재|나 자신|오늘의 메시지|첫 번째|두 번째|세 번째|네 번째|다섯 번째/,FUT=/미래|결과|가까운/,BLOCK=/장애물|가로막/;
+const MONTH=/^(\d+)월$/,PAST=/과거|지나간|바탕/,NOW=/현재|나 자신|오늘의 메시지|첫 번째|두 번째|세 번째|네 번째|다섯 번째|지금 나의/,FUT=/미래|결과|가까운|가능성|설이의 답|그 사람의 행동/,BLOCK=/장애물|가로막/;
 function posText(pos,c,rev,cat){
   const f=CATS.find(x=>x[0]===cat)[2],topic=f==='gen'?'':c[f],core=rev?c.rev:c.up,nm=josa(c.name,'이','가');
+  if(/^(월~수|목~금|주말)$/.test(pos))return `${pos}에는 ${rev?c.rev:c.up}${!rev&&topic?' '+topic:''}`;
+  if(pos==='설이의 답'){const y=rev?-1:c.yes;return `설이의 답은… ${y>=1?'예스 쪽이에요!':y===0?'반반이에요.':'아직은 노 쪽이에요.'} ${core}`}
+  if(pos==='그 사람의 생각')return `그 사람 머릿속엔요… ${core} ${rev?'생각이 많아서 쉽게 움직이지 못해요.':c.cold.replace(/\?$/,'')+'… 이런 생각이 스쳐 가요.'}`;
+  if(pos==='그 사람의 감정')return `그 사람 마음 깊은 곳엔요… ${rev?c.rev+' 마음을 다 열지 못하고 있어요.':c.love}`;
+  if(pos==='그 사람의 행동')return `앞으로 그 사람은… ${rev?'바로 행동하지는 않을 거예요. '+c.rev:core+' '+c.love}`;
+  if(pos==='헤어진 이유')return `헤어진 자리에 ${nm} 놓였어요. ${rev?c.rev:c.up}`;
+  if(pos==='그 사람의 지금 마음')return `그 사람 지금 마음은요… ${rev?c.rev:c.love}`;
+  if(pos==='나의 지금 마음')return `당신 마음은요… ${core}`;
+  if(pos==='다시 이어질 가능성')return `다시 이어질 흐름은요… ${core}${rev?' 지금은 서두르면 멀어져요.':' '+c.love}`;
+  if(pos==='지금 나의 상황')return `지금 당신은요… ${c.cold} ${core}`;
+  if(/를 고르면$|을 고르면$/.test(pos))return `${pos}… ${core}`;
+  if(/의 결과$/.test(pos)&&pos!=='최종 결과')return `${pos}는요… ${rev?c.rev:c.up}${!rev&&topic?' '+topic:''}`;
   const mm=pos.match(MONTH);if(mm)return `${pos}에는 ${rev?c.rev:c.up}${!rev&&topic?' '+topic:''}`;
   if(pos==='나의 마음')return `당신 마음은요, ${core} ${rev?'':c.love}`;
   if(pos==='그 사람의 마음')return `그 사람 마음은요… ${core} ${rev?'아직 마음을 다 열지 못했어요.':c.love}`;
@@ -405,8 +428,10 @@ function interpret(st){
     (lastC.rev?`마지막 「${st.mode.pos[cards.length-1]}」 자리의 ${josa(lastC.c.name,'이','가')} 거꾸로 섰어요. 결과는 아직 정해지지 않았고, 지금의 선택으로 바꿀 수 있어요.`:`마지막 「${st.mode.pos[cards.length-1]}」 자리에 ${josa(lastC.c.name,'이','가')} 바로 섰어요. ${lastC.c.up}`);
   const caution=[...new Set(cards.filter(x=>x.rev).map(x=>x.c.rev).concat([first.c.caution||'']).filter(Boolean))].slice(0,2).join(' ');
   const adv=(cards.find((x,k)=>st.mode.pos[k]==='조언')||lastC).c.advice;
-  const pred=safe?predict(cards,st.mode):null;
-  let year=null,match=null;
+  const pred=safe&&st.mode.id!=='choice'?predict(cards,st.mode):null;
+  let year=null,match=null,choice=null;
+  if(st.mode.id==='choice'){const V=k=>cards[k].rev?-(Math.abs(cards[k].c.yes)*.5)-.5:cards[k].c.yes,a=V(1)+V(2)*1.5,b=V(3)+V(4)*1.5,A=st.mode.pos[1].replace(/[을를] 고르면$/,''),B=st.mode.pos[3].replace(/[을를] 고르면$/,'');
+    choice={a,b,A,B,pick:Math.abs(a-b)<.6?'':a>b?A:B}}
   if(st.mode.id==='year'){const sc=cards.map((x,k)=>({m:k+1,v:x.rev?-(Math.abs(x.c.yes)*.5)-.5:x.c.yes,c:x.c}));const best=[...sc].sort((a,b)=>b.v-a.v)[0],worst=[...sc].sort((a,b)=>a.v-b.v)[0];
     year={months:sc.map(o=>({m:o.m,mark:o.v>=1?'🟢':o.v<=-.5?'🔴':'🟡',name:o.c.name})),best,worst}}
   if(st.mode.id==='match'){const v=cards.map(x=>x.rev?-(Math.abs(x.c.yes)*.5)-.5:x.c.yes),avg=(v[0]+v[1]+v[2]*1.2+v[3]*1.5)/4.7;
@@ -415,18 +440,20 @@ function interpret(st){
     NOPRED.test(q)?'이 질문은 건강·돈·법과 관련돼 있어서 설이는 예측하지 않을게요. 꼭 전문가와 상의하세요. 카드는 마음을 돌아보는 데만 써 주세요.':'';
   const lastWord=pickOne(['설이가 꼬리 흔들며 응원할게요.','멍! 오늘도 잘 해낼 거예요.','간식처럼 좋은 일이 곧 굴러올 거예요.','발자국은 당신이 만드는 거예요. 멍.','킁킁… 좋은 냄새가 나요. 곧 웃을 일이 생길 거예요.']);
   if(year)combo.unshift(`2027년에 가장 빛나는 달은 ${year.best.m}월(${year.best.c.name})이고, 조심할 달은 ${year.worst.m}월(${year.worst.c.name})이에요.`);
+  if(choice)combo.unshift(choice.pick?`두 길을 비교하면 「${choice.pick}」 쪽 결과 카드가 더 밝아요.`:'두 길의 결과가 비슷하게 나왔어요. 정답보다 당신이 편한 쪽이 답이에요.');
   if(match)combo.unshift(`두 사람 궁합은 ${match.score}점! ${match.score>=85?'설이가 꼬리를 세차게 흔드는 궁합이에요.':match.score>=65?'서로 맞춰 가면 점점 좋아지는 궁합이에요.':'다른 점이 많지만 그래서 배울 게 많은 궁합이에요.'}`);
   const keyCard=(cards.map((x,k)=>({x,k})).reverse().find(o=>FUT.test(st.mode.pos[o.k]))||{x:lastC,k:cards.length-1});
   const kp=st.mode.pos[keyCard.k],kc=keyCard.x;
   let conclusion;
-  if(match)conclusion=`두 사람 궁합은 ${match.score}점, ${match.score>=85?'아주 잘 맞아요':match.score>=65?'맞춰 갈수록 좋아져요':'노력이 필요한 사이예요'}.`;
+  if(choice)conclusion=choice.pick?`${josa(choice.pick,'이','가')} 더 밝아요. 카드가 그쪽으로 기울었어요.`:'두 길이 비슷해요. 마음이 더 가는 쪽을 고르세요.';
+  else if(match)conclusion=`두 사람 궁합은 ${match.score}점, ${match.score>=85?'아주 잘 맞아요':match.score>=65?'맞춰 갈수록 좋아져요':'노력이 필요한 사이예요'}.`;
   else if(year)conclusion=`2027년은 ${year.best.m}월이 가장 빛나고, ${year.worst.m}월은 조심하는 해예요.`;
   else if(pred)conclusion=`${pred.verdict[1]}. 흐름이 움직이는 때는 「${pred.timing}」이에요.`;
   else conclusion=`${josa(kc.c.name,'이','가')} ${kc.rev?'거꾸로':'바로'} 섰어요. ${kc.rev?'지금은 속도를 늦출 때예요.':'흐름은 당신 편이에요.'}`;
   const why=year?`가장 좋은 달에 ${year.best.c.name} 카드가 나왔기 때문이에요. ${(year.best.c.up||'').split('.')[0]}.`:
     `「${kp}」 자리의 ${kc.c.name}${kc.rev?'(역방향)':''} 카드가 핵심이에요. ${(kc.rev?kc.c.rev:kc.c.up).split('.')[0]}.`;
   const key={conclusion,why,todo:adv};
-  return {items,summary,combo:combo.join(' '),flow,caution,advice:adv,lastWord,pred,notice,year,match,key};
+  return {items,summary,combo:combo.join(' '),flow,caution,advice:adv,lastWord,pred,notice,year,match,choice,key};
 }
 
 /* ============ 5. 카드 그림 (DOG TAROT 독자 디자인) ============ */
@@ -696,7 +723,7 @@ function rustle(vol=.12,delay=0){const c=audio();if(!c)return;const t=c.currentT
   const s=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();s.buffer=b;bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=.6;g.gain.value=vol;s.connect(bp);bp.connect(g);g.connect(SND.m);s.start(t)}
 const PENTA=[523.25,587.33,659.25,783.99,880,1046.5];
 /* ============ 9. 상담 흐름 ============ */
-const ST={mode:MODES[1],cat:'today',q:'',phase:'start',spread:[],picks:[],deck:[],slots:[]};
+const ST={mode:MODE('inner'),cat:'heart',q:'',phase:'start',spread:[],picks:[],deck:[],slots:[]};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VLINES=["멍. 설이네 타로에 오신 걸 환영해요.", "어서 오세요. 무엇이 궁금하신가요?", "킁킁… 카드에 당신의 기운을 섞는 중이에요.", "질문을 떠올리고, 카드를 훑다가 끌리는 곳에서 떼세요. 1장.", "질문을 떠올리고, 카드를 훑다가 끌리는 곳에서 떼세요. 3장.", "질문을 떠올리고, 카드를 훑다가 끌리는 곳에서 떼세요. 5장.", "질문을 떠올리고, 카드를 훑다가 끌리는 곳에서 떼세요. 10장.", "손가락으로 카드를 훑다가 끌리는 곳에서 떼세요. 1~5장.", "자, 발자국을 따라가 볼까요…", "거꾸로 나온 카드는 역방향이에요. 기운이 막혔거나 조심하라는 뜻이에요.", "설이가 꼬리 흔들며 응원할게요.", "멍! 오늘도 잘 해낼 거예요.", "간식처럼 좋은 일이 곧 굴러올 거예요.", "발자국은 당신이 만드는 거예요. 멍.", "킁킁… 좋은 냄새가 나요. 곧 웃을 일이 생길 거예요.", "예스 쪽이에요! 카드들이 고개를 끄덕이고 있어요.", "반반이에요. 당신의 선택이 결과를 정해요.", "지금은 노 쪽이에요. 하지만 흐름은 바뀔 수 있어요.", "오늘의 카드가 도착했어요. 한 장 뒤집어 볼까요?", "출석 도장 꾹! 내일도 와 주세요.", "일주일 개근이에요! 설이 특별 카드를 드릴게요."],VBUF={};let vSrc=null;
@@ -711,11 +738,16 @@ function voice(t){const i=VLINES.indexOf(t);if(i<0||!SND.on)return false;const c
 let sayT=0;function say(t,sec=3.2){const el=$("#say"),c=SND.on&&SND.ctx;const busy=c&&vEnd>c.currentTime+.05&&VLINES.includes(t);if(!busy){el.textContent=t;el.classList.add('on');sayT=Math.max(sec,t.length*.11);S.master.st.talk=Math.min(2.2,t.length*.07)}voice(t)}
 function hint(t){const el=$('#hint');el.style.display=t?'block':'none';el.textContent=t||''}
 function show(id,on){$(id).classList.toggle('on',on)}
-function paintSetup(){
-  $('#modes').innerHTML=MODES.map(m=>`<button class="chip mode" data-m="${m.id}" aria-pressed="${m.id===ST.mode.id}">${m.n}<small>${m.d}</small></button>`).join('');
-  $('#qsug').innerHTML=(QSUG[ST.cat]||[]).map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+const LOVE_CATS=['love','again','heart'];
+function paintSetup(){const m=ST.mode;
+  $('#hot').innerHTML=MODES.filter(x=>x.hot).map(x=>`<button data-m="${x.id}" aria-pressed="${x.id===m.id}">${x.n}<small>${x.d}</small></button>`).join('');
+  $('#modes').innerHTML=MODES.filter(x=>!x.hot).map(x=>`<button class="chip mode" data-m="${x.id}" aria-pressed="${x.id===m.id}">${x.n}<small>${x.d}</small></button>`).join('');
+  $('#qsug').innerHTML=(QSUG[m.id]||QSUG[ST.cat]||[]).map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('');
   [...document.querySelectorAll('#revs .chip')].forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.r==='1')===REV_ON)));
+  $('#catWrap').hidden=!!m.cat;$('#abWrap').hidden=m.id!=='choice';$('#whoWrap').hidden=!(LOVE_CATS.includes(ST.cat)||m.id==='match');
+  if(!m.hot)$('#more').open=true;
   $('#cats').innerHTML=CATS.map(c=>`<button class="chip" data-c="${c[0]}" aria-pressed="${c[0]===ST.cat}">${c[1]}</button>`).join('')}
+$('#hot').onclick=e=>{const b=e.target.closest('button');if(b){ST.mode=MODE(b.dataset.m);if(ST.mode.cat)ST.cat=ST.mode.cat;else if(['heart','again'].includes(ST.cat)||ST.mode.id==='choice')ST.cat='all';paintSetup();try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}}};
 $('#modes').onclick=e=>{const b=e.target.closest('button');if(b){ST.mode=MODES.find(m=>m.id===b.dataset.m);if(ST.mode.cat)ST.cat=ST.mode.cat;paintSetup()}};
 $('#qsug').onclick=e=>{const b=e.target.closest('button');if(b){$('#qin').value=b.dataset.q;try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}}};
 $('#revs').onclick=e=>{const b=e.target.closest('button');if(!b)return;REV_ON=b.dataset.r==='1';try{localStorage.setItem('seoltarot_rev',REV_ON?'1':'0')}catch(err){}paintSetup()};
@@ -726,7 +758,9 @@ function slotPos(k,n){ // 선택한 카드가 놓일 자리
   if(n===10){const cross=[[0,0,0],[0,0,Math.PI/2],[0,.72,0],[-.8,0,0],[0,-.72,0],[.8,0,0]];if(k<6){const [x,z,r]=cross[k];return{px:x-.7,py:.03+k*.004,pz:.95+z*.95,rz:r}}return{px:1.55,py:.03,pz:.95+(-1.1+(k-6)*.72)*.95,rz:0}}
   const gap=n>3?(S.portrait?.66:.74):.9,x0=-(n-1)*gap/2;return{px:x0+k*gap,py:.03,pz:1.05,rz:0}}
 function deal(){
-  clearCards();ST.revTold=false;ST.revTold2=false;ST.q=$('#qin').value.trim();ST.who=$('#whoin').value.replace(/[<>"'`{}]/g,'').trim().slice(0,10);show('#setup',false);ST.phase='shuffle';
+  clearCards();ST.revTold=false;ST.revTold2=false;ST.q=$('#qin').value.trim();ST.who=$('#whoWrap').hidden?'':$('#whoin').value.replace(/[<>"'`{}]/g,'').trim().slice(0,10);
+  if(ST.mode.id==='choice'){const base=MODE('choice'),cl=v=>v.replace(/[<>"'`{}]/g,'').trim().slice(0,8),a=cl($('#ain').value)||'A',b=cl($('#bin').value)||'B';
+    ST.mode={...base,pos:[base.pos[0],`${josa(a,'을','를')} 고르면`,`${a}의 결과`,`${josa(b,'을','를')} 고르면`,`${b}의 결과`]}}show('#setup',false);ST.phase='shuffle';
   ST.deck=shuffleDeck();const n=S.portrait?17:21;ST.deck.slice(0,n).forEach(d=>loadArt(DECK[d.i]));
   say('킁킁… 카드에 당신의 기운을 섞는 중이에요.');for(let k=0;k<10;k++)rustle(.06,k*.2);hint('설이가 카드를 섞고 있어요');S.master.st.shuffle=2.2;
   for(let k=0;k<n;k++){const d=ST.deck[k],g=makeCard(d.i);g.position.set(0,.06+k*.01,-.9);g.rotation.set(-Math.PI/2,0,0);ST.spread.push({g,d,picked:false});
@@ -894,7 +928,7 @@ function streakOf(ds){let n=0;const d=new Date();for(;;){const k=`${d.getFullYea
 function paintStreak(){const n=streakOf(stamps());$('#streak').textContent=n?`· 출석 ${n}일째`:''}
 function dailyIdx(){let id=null;try{id=localStorage.getItem('seoltarot_uid');if(!id){id=String(Math.floor(rng()*1e9));localStorage.setItem('seoltarot_uid',id)}}catch(e){id='0'}
   let h=2166136261;for(const ch of today()+id){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)%78}
-function startDaily(){ST.daily=true;ST.mode=MODES[0];ST.cat='today';$('#qin').value='';ST.who='';const ds=stamps();if(!ds.includes(today())){ds.push(today());G.treats++;saveG();setTimeout(()=>toast('🦴 출석 보상! 간식 +1'),1200);try{localStorage.setItem('seoltarot_days',JSON.stringify(ds.slice(-60)))}catch(e){}}
+function startDaily(){ST.daily=true;ST.mode=MODE('one');ST.cat='today';$('#qin').value='';ST.who='';const ds=stamps();if(!ds.includes(today())){ds.push(today());G.treats++;saveG();setTimeout(()=>toast('🦴 출석 보상! 간식 +1'),1200);try{localStorage.setItem('seoltarot_days',JSON.stringify(ds.slice(-60)))}catch(e){}}
   ST.streak=streakOf(ds);deal()}
 /* ============ 9-2. 설이 키우기: 도감 · 친밀도 · 꾸미기 · 부적 ============ */
 const SAVE_KEY='seoltarot_save';
