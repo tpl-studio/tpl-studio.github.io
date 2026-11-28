@@ -1,5 +1,5 @@
 // 설이네 타로 — 한 번 열면 다음부터 빠르게(그림·목소리·음악은 저장해 두고 씀)
-const V='seoltarot-v3';
+const V='seoltarot-v4';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(['./','index.html','cards/back.webp','icons/icon-192.png']).catch(()=>{})))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
