@@ -31,6 +31,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #start{position:fixed;inset:0;display:grid;place-items:end center;padding:0 20px calc(40px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(7,8,15,0) 40%,rgba(7,8,15,.85) 75%)}
 #start[hidden]{display:none}
 #start .box{text-align:center;max-width:420px}
+.hint{font-size:13px;color:var(--soft);margin:10px 0 0;line-height:1.5}.line.sm{min-height:32px;padding:0 10px;font-size:13px;margin-left:4px}
+#holdSave{position:fixed;inset:0;z-index:30;background:rgba(5,6,12,.92);display:grid;place-items:center;padding:20px}#holdSave .hs{text-align:center;max-width:420px}
+#holdSave img{width:100%;max-height:72vh;object-fit:contain;border-radius:12px;-webkit-touch-callout:default;user-select:auto}#holdSave p{color:var(--ink);margin:0 0 10px}#holdSave button{margin-top:12px}
 #start .en{letter-spacing:.3em;color:var(--gold);font-size:13px;margin:0}
 #start h1{font-size:48px;line-height:1.05;margin:6px 0 8px;color:var(--cream);text-shadow:0 0 24px rgba(226,184,102,.45)}
 #start p{color:var(--soft);margin:0 0 20px}
@@ -146,6 +149,8 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 14px;border
     <h1 class="serif">설이네 타로</h1>
     <p>당신의 운명의 발자국을 따라가 보세요.</p>
     <button class="gold" id="startBtn">시작하기</button>
+    <p class="hint" id="inappHint" hidden>인스타·카톡 안에서는 소리·저장이 막힐 수 있어요. <button class="line sm" id="outBtn">브라우저로 열기</button></p>
+    <p class="hint" id="muteHint" hidden>🔇 소리가 안 나면 아이폰 옆 무음 스위치를 꺼 주세요</p>
     <div class="menu" id="menuStart"></div>
     <button class="line" id="dailyBtn" style="width:100%;margin-top:10px;font-size:16px">🌙 오늘의 카드 <span id="streak" class="kw"></span></button>
   </div>
@@ -757,7 +762,31 @@ function slotPos(k,n){ // 선택한 카드가 놓일 자리
   if(n===12){const c=k%4,r=Math.floor(k/4),gx=S.portrait?.6:.7;return{px:(c-1.5)*gx,py:.03+k*.003,pz:.25+r*.82,rz:0}}
   if(n===10){const cross=[[0,0,0],[0,0,Math.PI/2],[0,.72,0],[-.8,0,0],[0,-.72,0],[.8,0,0]];if(k<6){const [x,z,r]=cross[k];return{px:x-.7,py:.03+k*.004,pz:.95+z*.95,rz:r}}return{px:1.55,py:.03,pz:.95+(-1.1+(k-6)*.72)*.95,rz:0}}
   const gap=n>3?(S.portrait?.66:.74):.9,x0=-(n-1)*gap/2;return{px:x0+k*gap,py:.03,pz:1.05,rz:0}}
+// 인스타·카톡 등 앱 안 브라우저: 저장·소리가 막힐 수 있음
+const INAPP=/Instagram|FBAN|FBAV|KAKAOTALK|NAVER\(inapp|Line\/|DaumApps|everytimeApp/i.test(navigator.userAgent),IOS=/iPhone|iPad|iPod/.test(navigator.userAgent),ANDROID=/Android/i.test(navigator.userAgent);
+function openOutside(){const u='https://tpl-studio.github.io/tarot/';
+  if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
+  if(ANDROID){location.href='intent://tpl-studio.github.io/tarot/#Intent;scheme=https;package=com.android.chrome;end';return}
+  try{navigator.clipboard&&navigator.clipboard.writeText(u)}catch(e){}toast('링크를 복사했어요. 오른쪽 위 ··· → 외부 브라우저로 열기',4200)}
+function holdToSave(blob,name){// 내려받기가 막힌 곳: 그림을 띄우고 길게 눌러 저장
+  const u=URL.createObjectURL(blob),o=document.createElement('div');o.id='holdSave';
+  o.innerHTML=`<div class="hs"><p>그림을 <b>길게 눌러</b> 저장하세요</p><img src="${u}" alt="${esc(name)}"><button class="line">닫기</button></div>`;
+  o.onclick=e=>{if(e.target===o||e.target.tagName==='BUTTON'){o.remove();URL.revokeObjectURL(u)}};document.body.appendChild(o)}
+async function saveBlob(blob,name){
+  if(INAPP){holdToSave(blob,name);return}
+  try{const f=new File([blob],name,{type:'image/png'});if(IOS&&navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function unName(v,who){// 공유 그림엔 이름을 넣지 않음
+  if(!who)return v;if(typeof v==='string')return v.split(who+' 님').join('그 사람');if(Array.isArray(v))return v.map(x=>unName(x,who));
+  if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=unName(v[k],who);return o}return v}
+// 같은 질문 반복 막기(타로 예절): 같은 날 같은 방식·같은 질문
+let againOK=false;
+function sameAsked(){const q=$('#qin').value.trim();if(!q||ST.daily)return false;let h=[];try{h=JSON.parse(localStorage.getItem('seoltarot')||'[]')}catch(e){}
+  const d=today();return h.some(r=>r.q===q&&r.mode===ST.mode.n&&(x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`)(new Date(r.at))===d)}
 function deal(){
+  if(!againOK&&sameAsked()){againOK=true;say('같은 질문은 하루에 한 번만 보는 게 타로 예절이에요. 오늘 나온 카드를 믿어 보세요.',5);
+    const b=$('#shuffleBtn');b.textContent='그래도 다시 보기';setTimeout(()=>{againOK=false;b.textContent='설이에게 카드 섞어 달라고 하기'},12000);return}
+  againOK=false;$('#shuffleBtn').textContent='설이에게 카드 섞어 달라고 하기';
   clearCards();ST.revTold=false;ST.revTold2=false;ST.q=$('#qin').value.trim();ST.who=$('#whoWrap').hidden?'':$('#whoin').value.replace(/[<>"'`{}]/g,'').trim().slice(0,10);
   if(ST.mode.id==='choice'){const base=MODE('choice'),cl=v=>v.replace(/[<>"'`{}]/g,'').trim().slice(0,8),a=cl($('#ain').value)||'A',b=cl($('#bin').value)||'B';
     ST.mode={...base,pos:[base.pos[0],`${josa(a,'을','를')} 고르면`,`${a}의 결과`,`${josa(b,'을','를')} 고르면`,`${b}의 결과`]}}show('#setup',false);ST.phase='shuffle';
@@ -856,7 +885,7 @@ function showResult(){
   wireExtras(R,cat);
   if(!window.claude&&navigator.share){const b=$('#shareBtn');b.hidden=false;b.onclick=async()=>{const url='https://tpl-studio.github.io/tarot/';
     const text=`🔮 설이 도사가 그러는데… ${R.pred?R.pred.verdict[1]:R.items[0].name+' 카드'}래요! 나도 봐볼래?`;
-    try{const blob=await resultImage(R,cat),f=new File([blob],'seol-tarot.png',{type:'image/png'});
+    try{const blob=await resultImage(unName(R,ST.who),cat),f=new File([blob],'seol-tarot.png',{type:'image/png'});
       if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:text+' '+url});else await navigator.share({title:'설이네 타로',text,url})}catch(e){}}}
   $('#againBtn').onclick=()=>{show('#result',false);clearCards();openSetup()};
   $('#copyBtn').onclick=async e=>{const t=`[설이네 타로] ${ST.mode.n} · ${cat}${ST.q?'\n질문: '+ST.q:''}\n📌 ${R.key.conclusion}\n이유: ${R.key.why}\n할 일: ${R.key.todo}\n\n${R.items.map(x=>`${x.pos}: ${x.name}(${x.rev?'역':'정'}) - ${x.text}`).join('\n')}${R.pred?`\n설이의 예감: ${R.pred.verdict[1]} · 가능성 ${R.pred.label} · 시기 ${R.pred.timing}`:''}\n조언: ${R.advice}\n설이: ${R.lastWord}`;
@@ -895,7 +924,7 @@ ${cards}${R.pred?`\n추첨 결과로 계산된 예감(바꾸지 말고 그대로
       t.speak(ai&&$('#aiText').className!=='wait'?ai:`${R.summary} ${R.advice} ${R.lastWord}`,{voice:'rounded',rate:.95}).catch(e=>{if(e&&e.code==='not_granted')b.hidden=true})}});
   cap('downloads').then(dl=>{if(ST.R!==R)return;
     if(!dl){if(window.claude)return;const b=$('#imgBtn');b.hidden=false;// 일반 웹(홈페이지)에서는 바로 내려받기
-      b.onclick=async()=>{const blob=await resultImage(R,cat),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='seol-tarot.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};return}const b=$('#imgBtn');b.hidden=false;
+      b.onclick=async()=>{saveBlob(await resultImage(unName(R,ST.who),cat),'seol-tarot.png')};return}const b=$('#imgBtn');b.hidden=false;
     b.onclick=async()=>{b.disabled=true;try{const blob=await resultImage(R,cat);const res=await dl.save({filename:'seol-tarot.png',data:blob});b.textContent=res.status==='saved'?'저장했어요':'보냈어요'}
       catch(e){b.textContent=e&&e.code==='declined'?'결과 이미지 저장':'저장할 수 없어요';if(e&&['unavailable','host_unavailable','not_granted'].includes(e.code))b.hidden=true}b.disabled=false}});
 }
@@ -909,7 +938,7 @@ async function resultImage(R,cat){
   g.textAlign='center';g.fillStyle='#e2b866';g.font='28px "Gowun Dodum",sans-serif';g.fillText('DOG TAROT',W/2,120);
   g.fillStyle='#f4ecdb';g.font='bold 84px "Gowun Batang",serif';g.fillText('설이네 타로',W/2,215);
   g.font='34px "Gowun Dodum",sans-serif';g.fillStyle='#b8b2c8';g.fillText(`${ST.mode.n} · ${cat}`,W/2,275);
-  if(ST.q){g.font='30px "Gowun Dodum",sans-serif';wrapText(g,'“'+ST.q+'”',W/2,325,W-200,40,2)}
+  if(ST.q){const qq=ST.who?ST.q.split(ST.who).join('그 사람'):ST.q;g.font='30px "Gowun Dodum",sans-serif';wrapText(g,'“'+qq+'”',W/2,325,W-200,40,2)}
   const n=R.items.length,per=n>5?5:n,cw=n>5?150:Math.min(230,(W-160)/per-24),chh=cw*CH/CW,rows=Math.ceil(n/per);let y0=ST.q?400:360;
   R.items.forEach((it,k)=>{const r=Math.floor(k/per),col=k%per,cnt=Math.min(per,n-r*per),x=W/2+(col-(cnt-1)/2)*(cw+24),y=y0+r*(chh+70);
     const fc=faceCanvas(it.card);g.save();g.translate(x,y+chh/2);if(it.rev)g.rotate(Math.PI);g.drawImage(fc,-cw/2,-chh/2,cw,chh);g.restore();
@@ -1029,8 +1058,7 @@ async function paintCharm(){G.charmDay=today();saveG();paintMenus();const d=char
   const cv=await charmCanvas(),pv=$('#charmCv');pv.width=cv.width/3;pv.height=cv.height/3;pv.getContext('2d').drawImage(cv,0,0,pv.width,pv.height);
   $('#charmSave').onclick=async e=>{const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const dl=await cap('downloads');
     try{if(dl){await dl.save({filename:'seol-charm.png',data:blob});e.target.textContent='저장했어요'}
-      else if(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([blob],'seol-charm.png',{type:'image/png'})]}))await navigator.share({files:[new File([blob],'seol-charm.png',{type:'image/png'})]});
-      else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='seol-charm.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}catch(err){}}}
+      else await saveBlob(blob,'seol-charm.png')}catch(err){}}}
 function askFeedback(){let h=[];try{h=JSON.parse(localStorage.getItem('seoltarot')||'[]')}catch(e){}
   const r=h.find(x=>x.fb==null&&x.pred&&Date.now()-x.at>6*3600e3&&Date.now()-x.at<30*864e5);if(!r||document.getElementById('fbBox'))return;
   const box=document.createElement('div');box.id='fbBox';box.className='sum';box.innerHTML=`<b class="serif" style="color:var(--gold2)">지난번 설이의 예감, 맞았나요?</b><p class="kw" style="margin:4px 0">${esc(new Date(r.at).toLocaleDateString('ko-KR'))} · ${esc(r.cat)}${r.q?' · '+esc(r.q):''} → ${esc(r.pred)}</p><div class="row" style="margin-top:6px"><button class="line" data-fb="1">👍 맞았어요</button><button class="line" data-fb="0">👎 아니에요</button></div>`;
@@ -1048,6 +1076,7 @@ $('#skipBtn').onclick=skipFocus;
 $('#readBtn').onclick=()=>{if(ST.picks.length)reveal()};
 $('#dailyBtn').onclick=()=>{S.introGo=true;audio();$('#snd').style.display='block';$('#topbtn').style.display='block';$('#start').hidden=true;startDaily()};
 function firstGuide(go){let seen=false;try{seen=localStorage.getItem('seoltarot_guide')==='1'}catch(e){}if(seen)return go();$('#guide').hidden=false;$('#guideOk').onclick=()=>{try{localStorage.setItem('seoltarot_guide','1')}catch(e){}$('#guide').hidden=true;go()}}
+if(!window.claude){if(INAPP){$('#inappHint').hidden=false;$('#outBtn').onclick=openOutside}if(IOS)$('#muteHint').hidden=false}
 $('#startBtn').onclick=()=>{S.introGo=true;audio();$('#snd').style.display='block';$('#start').hidden=true;firstGuide(openSetup)};
 $('#snd').onclick=()=>{SND.on=!SND.on;audio();if(SND.m)SND.m.gain.value=SND.on?.6:0;$('#snd').textContent=SND.on?'소리 켬':'소리 끔';$('#snd').setAttribute('aria-pressed',SND.on)};
 document.addEventListener('pointerdown',()=>{if(SND.ctx&&SND.on){audio()}},true);
