@@ -696,13 +696,15 @@ const ST={mode:MODES[1],cat:'today',q:'',phase:'start',spread:[],picks:[],deck:[
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VLINES=["멍. 설이네 타로에 오신 걸 환영해요.", "어서 오세요. 무엇이 궁금하신가요?", "킁킁… 카드에 당신의 기운을 섞는 중이에요.", "질문을 떠올리고, 카드를 훑다가 끌리는 곳에서 떼세요. 1장.", "질문을 떠올리고, 카드를 훑다가 끌리는 곳에서 떼세요. 3장.", "질문을 떠올리고, 카드를 훑다가 끌리는 곳에서 떼세요. 5장.", "질문을 떠올리고, 카드를 훑다가 끌리는 곳에서 떼세요. 10장.", "손가락으로 카드를 훑다가 끌리는 곳에서 떼세요. 1~5장.", "자, 발자국을 따라가 볼까요…", "거꾸로 나온 카드는 역방향이에요. 기운이 막혔거나 조심하라는 뜻이에요.", "설이가 꼬리 흔들며 응원할게요.", "멍! 오늘도 잘 해낼 거예요.", "간식처럼 좋은 일이 곧 굴러올 거예요.", "발자국은 당신이 만드는 거예요. 멍.", "킁킁… 좋은 냄새가 나요. 곧 웃을 일이 생길 거예요.", "예스 쪽이에요! 카드들이 고개를 끄덕이고 있어요.", "반반이에요. 당신의 선택이 결과를 정해요.", "지금은 노 쪽이에요. 하지만 흐름은 바뀔 수 있어요.", "오늘의 카드가 도착했어요. 한 장 뒤집어 볼까요?", "출석 도장 꾹! 내일도 와 주세요.", "일주일 개근이에요! 설이 특별 카드를 드릴게요."],VBUF={};let vSrc=null;
-function voiceUrl(url){if(!SND.on)return;const c=audio();if(!c)return;const play=b=>{try{if(vSrc)vSrc.stop()}catch(e){}const s=c.createBufferSource(),g=c.createGain();g.gain.value=1.25;s.buffer=b;s.connect(g);g.connect(SND.m);s.start();vSrc=s;S.master.st.talk=b.duration};
+let vEnd=0;
+function voiceUrl(url,onLen){if(!SND.on)return;const c=audio();if(!c)return;const play=b=>{try{if(vSrc)vSrc.stop()}catch(e){}const s=c.createBufferSource(),g=c.createGain();g.gain.value=1.25;s.buffer=b;s.connect(g);g.connect(SND.m);s.start();vSrc=s;vEnd=c.currentTime+b.duration;S.master.st.talk=b.duration;onLen&&onLen(b.duration)};
   if(VBUF[url]){play(VBUF[url]);return}fetch(url).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>c.decodeAudioData(a)).then(b=>{VBUF[url]=b;if(ST.phase==='focus')play(b)}).catch(()=>{})}
 function voice(t){const i=VLINES.indexOf(t);if(i<0||!SND.on)return false;const c=audio();if(!c)return false;const url=`voice/v${String(i).padStart(2,'0')}.mp3`;
-  const play=b=>{try{if(vSrc)vSrc.stop()}catch(e){}const s=c.createBufferSource(),g=c.createGain();g.gain.value=1.25;s.buffer=b;s.connect(g);g.connect(SND.m);s.start();vSrc=s;S.master.st.talk=b.duration};
+  const play=b=>{const at=Math.max(c.currentTime,vEnd+.25),wait=at-c.currentTime;const s=c.createBufferSource(),g=c.createGain();g.gain.value=1.25;s.buffer=b;s.connect(g);g.connect(SND.m);s.start(at);vSrc=s;vEnd=at+b.duration;
+    if(wait>.05){const el=$('#say');setTimeout(()=>{el.textContent=t;el.classList.add('on');S.master.st.talk=b.duration;sayT=Math.max(sayT,b.duration+.6)},wait*1000)}else{S.master.st.talk=b.duration;sayT=Math.max(sayT,b.duration+.6)}};
   if(VBUF[url]){play(VBUF[url]);return true}
   fetch(url).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>c.decodeAudioData(a)).then(b=>{VBUF[url]=b;play(b)}).catch(()=>{});return true}
-let sayT=0;function say(t,sec=3.2){const el=$('#say');el.textContent=t;el.classList.add('on');sayT=Math.max(sec,t.length*.11);S.master.st.talk=Math.min(2.2,t.length*.07);voice(t)}
+let sayT=0;function say(t,sec=3.2){const el=$("#say"),c=SND.on&&SND.ctx;const busy=c&&vEnd>c.currentTime+.05&&VLINES.includes(t);if(!busy){el.textContent=t;el.classList.add('on');sayT=Math.max(sec,t.length*.11);S.master.st.talk=Math.min(2.2,t.length*.07)}voice(t)}
 function hint(t){const el=$('#hint');el.style.display=t?'block':'none';el.textContent=t||''}
 function show(id,on){$(id).classList.toggle('on',on)}
 function paintSetup(){
@@ -761,7 +763,7 @@ function reveal(){
   setTimeout(startFocus,600+ST.picks.length*(ST.picks.length>5?380:650)+900);
 }
 // 결과 연출: 한 장씩 앞으로 크게 띄우고 설이가 한마디 → 다 보면 결과 시트
-let FK=-1,focusT=null;
+let FK=-1,focusT=null,focusT2=0;
 function startFocus(){ST.phase='focus';FK=-1;$('#skipBtn').style.display='block';focusNext()}
 function focusBack(k){const p=ST.picks[k];if(!p||!p.home)return;const g=p.c.g,sp=p.home;tween(g,{px:sp.px,py:sp.py,pz:sp.pz,rx:-Math.PI/2,ry:Math.PI,rz:sp.rz,s:1},.45)}
 function focusNext(){clearTimeout(focusT);if(FK>=0)focusBack(FK);FK++;
@@ -773,8 +775,8 @@ function focusNext(){clearTimeout(focusT);if(FK>=0)focusBack(FK);FK++;
   chime(PENTA[(FK+2)%PENTA.length],2,.07);
   $('#fPos').textContent=`${ST.mode.pos[FK]} · ${FK+1}/${ST.picks.length}`;$('#fName').textContent=c.name;$('#fDir').textContent=p.rev?'역방향':'정방향';
   if(p.rev&&!ST.revTold){ST.revTold=true;say('거꾸로 나온 카드는 역방향이에요. 기운이 막혔거나 조심하라는 뜻이에요.',4.5)}
-  $('#fText').textContent=posText(ST.mode.pos[FK]||ST.mode.pos[ST.mode.pos.length-1],c,p.rev,ST.cat);if(!(p.rev&&!ST.revTold2))voiceUrl(`voice/c_${c.id}_${p.rev?'r':'u'}.mp3`);if(p.rev)ST.revTold2=true;$('#focus').classList.add('on');S.master.st.gest=1;S.master.st.talk=1.5;if(c.id==='M16'||(p.rev&&c.arc==='major'))S.master.st.surp=1.6;else if(!p.rev&&c.arc==='major')S.master.st.smile=3.2;
-  focusT=setTimeout(focusNext,ST.picks.length>5?2600:3800)}
+  $('#fText').textContent=posText(ST.mode.pos[FK]||ST.mode.pos[ST.mode.pos.length-1],c,p.rev,ST.cat);const base=ST.picks.length>5?2600:3800,me=FK;if(!(p.rev&&!ST.revTold2))voiceUrl(`voice/c_${c.id}_${p.rev?'r':'u'}.mp3`,d=>{if(FK===me&&ST.phase==='focus'){clearTimeout(focusT);focusT=setTimeout(focusNext,Math.max(base,d*1000+900))}});else focusT2=Math.max(base,5600);if(p.rev)ST.revTold2=true;$('#focus').classList.add('on');S.master.st.gest=1;S.master.st.talk=1.5;if(c.id==='M16'||(p.rev&&c.arc==='major'))S.master.st.surp=1.6;else if(!p.rev&&c.arc==='major')S.master.st.smile=3.2;
+  focusT=setTimeout(focusNext,focusT2||(SND.on?base+2600:base));focusT2=0}
 function skipFocus(){clearTimeout(focusT);if(ST.phase!=='focus')return;ST.phase='reveal';$('#focus').classList.remove('on');$('#skipBtn').style.display='none';if(FK>=0)focusBack(FK);setTimeout(showResult,500)}
 function cardImg(i){return faceCanvas(DECK[i]).toDataURL('image/png')}
 function showResult(){
