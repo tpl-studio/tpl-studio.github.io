@@ -101,8 +101,8 @@ h1{font-family:"Gowun Batang",serif;font-size:28px;margin:18px 0 4px;text-shadow
       `<p class="ask">${sel === 0 ? '오늘' : LABEL[sel]} 릴스에서 고른 번호를 찾아보세요 👇</p>` +
       p.items.map(it => `<div class="card${it.n === pick ? ' me' : ''}" id="n${it.n}"><span class="no">${it.n}</span>
         <img src="/tarot/cards/${esc(it.card.id)}.webp" alt="${esc(it.card.name)}" class="${it.rev ? 'r' : ''}" loading="lazy">
-        <div><h3>${it.n}번 · ${esc(it.card.name)}${it.rev ? ' (역방향)' : ''}</h3><p class="en">#${it.n} ${esc(it.en)}</p>${it.n === pick || !pick ? '' : `<p>${esc(it.text.replace(/^[^·]*·\s*/, ''))}</p>`}</div>
-        <div class="body">${it.n === pick || !pick ? longRead(it, p.kind, p.title) : `<button class="fold" data-n="${it.n}">🔮 ${it.n}번 자세한 해설 보기</button><div hidden id="L${it.n}">${longRead(it, p.kind, p.title)}</div>`}</div></div>`).join('');
+        <div><h3>${it.n}번 · ${esc(it.card.name)}${it.rev ? ' (역방향)' : ''}</h3><p class="en">#${it.n} ${esc(it.en)}</p></div>
+        <div class="body">${longRead(it, p.kind, p.title)}</div></div>`).join('');
     if (pick) { const el = document.getElementById('n' + pick); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200); }
   };
   document.getElementById('out').onclick = e => { const b = e.target.closest('.fold'); if (b) { document.getElementById('L' + b.dataset.n).hidden = false; b.remove(); } };
