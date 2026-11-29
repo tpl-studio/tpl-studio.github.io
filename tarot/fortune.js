@@ -1,6 +1,6 @@
 // 설이네 점집 — 오늘의 운세(띠·별자리) · 사주 · 2027 신수(토정비결식) · 꿈해몽
 // 계산은 fortune_cal.js(CAL). 풀이 글은 설이네가 새로 쓴 것. 재미로 보는 운세.
-function initFortune(A){const {$,esc,say,toast,G,saveG,today,show,openSetup,paintMenus,loadImg,drawBust,SEOL_BUST,saveBlob,cap,wrapText,ST,AI_URL}=A;
+function initFortune(A){const {$,esc,say,toast,G,saveG,today,show,openSetup,paintMenus,loadImg,drawBust,SEOL_BUST,saveBlob,cap,wrapText,ST,AI_URL}=A;const act=A.act||(()=>{});
 const C=CAL;
 // ---------- 공통 ----------
 function hash(s){let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -329,7 +329,7 @@ function openToday(kind,idx){const p=P();kind=kind||G.zkind||'ddi';
   if(o.years)html+=`<div class="blk"><b>${esc(name)} 나이별 한 줄</b>${o.years.map(x=>`<p class="yl"><b>${x.y}년생</b> ${esc(x.t)}</p>`).join('')}</div>`;
   last={title:`오늘의 운세 · ${name}`,sub:dt.replace(/-/g,'.'),lines:[`오늘 점수 ${o.score}점`,...cat.map(([k,n])=>`${n} ${stars(o[k].lv)} ${o[k].t}`),`행운: ${o.lucky.color[0]} · ${o.lucky.num} · ${o.lucky.dir}`],dog:o.dog,
     text:`[설이네 점집] 오늘의 운세 · ${name} (${dt})\n점수 ${o.score}점\n${cat.map(([k,n])=>`${n} ${stars(o[k].lv)} ${o[k].t}`).join('\n')}\n행운: ${o.lucky.color[0]}, ${o.lucky.num}, ${o.lucky.dir}, ${o.lucky.item}\n🐶 ${o.dog}`};
-  render(html);wireToday(kind);say(`오늘의 ${name} 운세예요. ${o.total.t}`,4)}
+  render(html);wireToday(kind);say(`오늘의 ${name} 운세예요. ${o.total.t}`,4);act(o.score>=80?'happy':o.score<=45?'worry':'yes')}
 function wireToday(kind){$('#zTabs').onclick=e=>{const b=e.target.closest('[data-k]');if(b)openToday(b.dataset.k,null)};
   $('#zGrid').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openToday(kind,+b.dataset.i)}}
 function wireOut(){$('#fSave')&&($('#fSave').onclick=()=>shareImg());$('#fCopy')&&($('#fCopy').onclick=async e=>{try{await navigator.clipboard.writeText(last.text);e.target.textContent='복사했어요'}catch(err){}})}
@@ -376,7 +376,7 @@ function showSaju(b){const p=C.saju(b.sy,b.sm,b.sd,b.h),R=sajuRead(p),il=R.il,ma
   DW?(()=>{const cur=[...DW.list].reverse().find(x=>AGE>=x.age);return cur?`지금 대운 ${C.GAN[cur.p.g]}${C.JI[cur.p.j]}(${cur.sip}) — ${DAEWOON_SIP[cur.sip]}`:`첫 대운은 ${DW.start}세부터`})():'성별 미입력이라 대운 없음',
   `2027 정미년: ${R.y1} — ${YEAR2027[R.y1]}`,`연애 경향 ${R.love}`,`재물 경향 ${R.money}`,`일 경향 ${R.work}`,
   `2027 좋은 달 ${M27.filter(x=>x.tone==='g').map(x=>x.n).join(', ')||'없음'} / 조심할 달 ${M27.filter(x=>x.tone==='c').map(x=>x.n).join(', ')||'없음'}`]};
-  render(html);say(`당신은 ${il.n}의 기운을 타고났어요. ${YEAR2027[R.y1].split('.')[0]}.`,5)}
+  render(html);say(`당신은 ${il.n}의 기운을 타고났어요. ${YEAR2027[R.y1].split('.')[0]}.`,5);act('think')}
 
 // 2027 신수
 function openTojeong(){$('#fortIn').innerHTML=`${back}<h2>🐉 2027 신년 신수</h2><p class="kw">토정비결 계산법으로 당신의 괘를 뽑고, 설이 도사가 한 해와 달마다 풀어 드려요. 음력 생일을 모르면 양력으로 넣어도 돼요.</p>${birthForm('2027년 신수 보기')}`;
@@ -395,7 +395,7 @@ function showTojeong(b){const L=b.cal==='lunar'?{y:b.y,m:b.m,d:b.d}:C.toLunar(b.
     text:`[설이네 점집] 2027 신년 신수 「${T.title}」\n${T.sum} ${T.mid} ${T.end}\n${T.months.map(x=>`${x.m}월(${tn[x.tone]}) ${x.t}`).join('\n')}`};
   last.ai={kind:'tojeong',facts:[`2027년 ${age}세 · 괘 ${T.code} 「${T.title}」`,`총평 ${T.sum} ${T.mid} ${T.end}`,`재물 ${T.x.money}`,`애정 ${T.x.love}`,`컨디션 ${T.x.body}`,`조언 ${T.x.tip}`,
   `좋은 달 ${T.months.filter(x=>x.tone==='g').map(x=>x.m+'월').join(', ')||'없음'} / 조심할 달 ${T.months.filter(x=>x.tone==='c').map(x=>x.m+'월').join(', ')||'없음'}`]};
-  render(html);say(`당신의 2027년은 ${T.title}. ${T.sum.split('.')[0]}.`,5)}
+  render(html);say(`당신의 2027년은 ${T.title}. ${T.sum.split('.')[0]}.`,5);act(T.months.filter(x=>x.tone==='g').length>=5?'happy':T.sang===7?'worry':'yes')}
 
 // 꿈해몽
 function openDream(q){$('#fortIn').innerHTML=`${back}<h2>💭 꿈해몽</h2><p class="kw">꿈 내용을 편하게 적어 주세요. 예) 돼지가 집에 들어왔어요</p>
@@ -414,7 +414,7 @@ function showDream(text){const R=dreamRead(text);
     text:`[설이네 점집] 꿈해몽\n"${text}"\n${R.verdict?R.verdict[1]+'\n':''}${R.top.map(x=>`· ${x.k}: ${x.m} (${x.a})`).join('\n')}`};
   last.ai=R.top.length?{kind:'dream',facts:[`손님의 꿈: ${String(text).slice(0,150)}`,`판정 ${R.verdict[0]}`,...R.top.map(x=>`상징 ${x.k}: ${x.m} (조언: ${x.a})`)]}:{kind:'dream',facts:[`손님의 꿈: ${String(text).slice(0,150)}`,'사전에서 찾은 상징 없음 — 꿈 속 장면과 감정을 중심으로 부드럽게 풀이']};
   render(html);$('#againDream').onclick=()=>openDream('');
-  say(R.top.length?`${R.verdict[1]}. ${R.top[0].m}`:'꿈은 마음을 비추는 거울이에요.',5)}
+  say(R.top.length?`${R.verdict[1]}. ${R.top[0].m}`:'꿈은 마음을 비추는 거울이에요.',5);act(!R.verdict?'think':R.verdict[0]==='길몽'?'happy':R.verdict[0]==='조심몽'?'worry':'yes')}
 
 // 사주 궁합
 const GANHAP=[[0,5],[1,6],[2,7],[3,8],[4,9]];
@@ -456,7 +456,7 @@ function showGunghap(a,b){const R=gunghapCalc(a,b);
     text:`[설이네 점집] 사주 궁합 ${R.sc}점 · ${R.v[0]}\n${R.v[1]}\n${R.notes.map(n=>'· '+n[0]+': '+n[1]).join('\n')}`};
   last.ai={kind:'gunghap',facts:[`궁합 점수 ${R.sc}점 · ${R.v[0]} (${R.v[1]})`,`나: ${C.GAN[R.ga]} 일간 · ${R.ia.n}의 사람 — ${R.ia.s}`,`그 사람: ${C.GAN[R.gb]} 일간 · ${R.ib.n}의 사람 — ${R.ib.s}`,
   `나의 연애 스타일 ${R.ia.l}`,`그 사람의 연애 스타일 ${R.ib.l}`,...R.notes.map(n=>n[0].replace(/^\S+\s/,'')+': '+n[1])]};
-  render(html);say(`두 분의 궁합은 ${R.sc}점, ${R.v[0]}이에요.`,4)}
+  render(html);say(`두 분의 궁합은 ${R.sc}점, ${R.v[0]}이에요.`,4);act(R.sc>=85?'love':R.sc>=65?'happy':'yes')}
 // 공유 이미지(설이 흉상 · 이름·생일은 넣지 않음)
 async function shareImg(){if(!last)return;const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1d2350');bg.addColorStop(1,'#07080f');g.fillStyle=bg;g.fillRect(0,0,W,H);
@@ -482,7 +482,7 @@ function paintHub(){$('#hubIn').innerHTML=`<h2>🏮 설이네 점집</h2><p clas
    <div class="hubg">${SERV.map(s=>`<button data-sv="${s[0]}"><b>${s[1]}</b><span>${s[2]}</span><small>${s[3]}</small></button>`).join('')}</div>
    <div class="menu" id="menuHub" style="margin-top:12px"></div>`;if(typeof paintMenus==='function')paintMenus()}
 function go(sv){show('#hub',false);if(sv==='tarot'){openSetup();return}show('#fortune',true);({today:()=>openToday(),gunghap:openGunghap,saju:openSaju,tojeong:openTojeong,dream:()=>openDream('')})[sv]()}
-function openHub(){['#setup','#result','#history','#fortune'].forEach(x=>show(x,false));ST.phase='hub';paintHub();show('#hub',true);$('#topbtn').style.display='block';say('어서 오세요, 설이네 점집이에요. 무엇이 궁금하신가요?',4)}
+function openHub(){['#setup','#result','#history','#fortune'].forEach(x=>show(x,false));ST.phase='hub';paintHub();show('#hub',true);$('#topbtn').style.display='block';say('어서 오세요, 설이네 점집이에요. 무엇이 궁금하신가요?',4);act('greet')}
 document.addEventListener('click',e=>{const s=e.target.closest('[data-sv]');if(s){go(s.dataset.sv);return}if(e.target.closest('[data-hub]'))openHub()});
 return {openHub,go,daily,sajuRead,tojeong,dreamRead,sipsung,DREAMS}
 }
