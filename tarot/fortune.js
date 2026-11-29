@@ -309,7 +309,7 @@ async function runAI(btn){const a=last&&last.ai;if(!a)return;btn.disabled=true;c
     out.className='';out.textContent=String(text).replace(/[*#`]/g,'').trim();last.text+=`\n\n[설이 도사의 자세한 풀이]\n${out.textContent}`}
   catch(e){out.className='wait';out.textContent=e&&(e.error==='rate_limited'||e.code==='rate_limited')?'오늘은 설이가 너무 많이 이야기해서 쉬는 중이에요. 내일 다시 물어봐 주세요.':'지금은 자세한 풀이를 할 수 없어요. 위 풀이를 참고해 주세요.'}
   btn.disabled=false}
-function render(html){$('#fortIn').innerHTML=html+`${last&&last.ai?`<div class="sum" id="fAI" hidden><b class="serif" style="color:var(--gold2)">🔮 설이 도사의 자세한 풀이 (AI)</b><p></p></div><button class="line" id="fAIBtn" hidden style="width:100%;margin-top:8px">🔮 설이 도사에게 자세히 듣기</button>`:''}<div class="row"><button class="gold" id="fSave">🖼️ 결과 이미지 저장</button><button class="line" id="fCopy">결과 복사</button></div>
+function render(html){$('#fortIn').innerHTML=html+`${last&&last.ai?`<div class="sum" id="fAI" hidden><b class="serif" style="color:var(--gold2)">🔮 설이 도사의 자세한 풀이 (AI)</b><p></p></div><button class="line" id="fAIBtn" hidden style="width:100%;margin-top:8px">🔮 설이 도사에게 자세히 듣기</button>`:''}<div class="row"><button class="gold" id="fSave">🖼️ 결과 이미지 저장</button>${window.MORE&&!window.claude?'<button class="line" id="fVid">🎬 스토리 영상</button>':''}<button class="line" id="fCopy">결과 복사</button></div>
    <p class="fine">재미로 보는 운세예요. 중요한 결정은 스스로, 건강·돈·법 문제는 전문가와 상의하세요.</p>`;$('#fortune').scrollTop=0;wireOut();const ab=$('#fAIBtn');if(ab){aiAvail().then(ok=>{if(ok&&document.body.contains(ab))ab.hidden=false});ab.onclick=()=>runAI(ab)}}
 
 // 오늘의 운세
@@ -332,7 +332,7 @@ function openToday(kind,idx){const p=P();kind=kind||G.zkind||'ddi';
   render(html);wireToday(kind);say(`오늘의 ${name} 운세예요. ${o.total.t}`,4);act(o.score>=80?'happy':o.score<=45?'worry':'yes')}
 function wireToday(kind){$('#zTabs').onclick=e=>{const b=e.target.closest('[data-k]');if(b)openToday(b.dataset.k,null)};
   $('#zGrid').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openToday(kind,+b.dataset.i)}}
-function wireOut(){$('#fSave')&&($('#fSave').onclick=()=>shareImg());$('#fCopy')&&($('#fCopy').onclick=async e=>{try{await navigator.clipboard.writeText(last.text);e.target.textContent='복사했어요'}catch(err){}})}
+function wireOut(){$('#fSave')&&($('#fSave').onclick=()=>shareImg());$('#fVid')&&($('#fVid').onclick=async()=>{const b=await shareBlob();if(b)MORE.clip(b,'seol-fortune')});$('#fCopy')&&($('#fCopy').onclick=async e=>{try{await navigator.clipboard.writeText(last.text);e.target.textContent='복사했어요'}catch(err){}})}
 
 // 사주
 function openSaju(){$('#fortIn').innerHTML=`${back}<h2>📜 사주 풀이</h2><p class="kw">태어난 날로 타고난 기운과 2027년 흐름을 봐 드려요. 시간을 모르면 "모름"으로 두셔도 돼요.</p>${birthForm('설이 도사에게 사주 보기')}`;
@@ -437,12 +437,25 @@ function gunghapCalc(a,b){const pa=C.saju(a.sy,a.sm,a.sd,null),pb=C.saju(b.sy,b.
   sc=Math.max(42,Math.min(97,Math.round(sc)));
   const v=sc>=85?['천생연분','말 안 해도 통하는 인연이에요. 놓치지 마세요.']:sc>=72?['좋은 인연','서로를 편하게 해 주는 사이예요. 표현을 아끼지 마세요.']:sc>=60?['노력하면 좋은 사이','다른 점이 매력이 되는 사이예요. 대화가 열쇠예요.']:['티격태격 성장형','부딪히며 크는 사이예요. 규칙과 배려가 있으면 오래 가요.'];
   return {sc,v,notes,ia:ILGAN[ga],ib:ILGAN[gb],ga,gb}}
+function invEnc(y,m,d){const n=Math.round((Date.UTC(y,m-1,d)-Date.UTC(1900,0,1))/864e5);return (n*7+11).toString(36).split('').reverse().join('')}
+function invDec(t){try{const n=(parseInt(String(t).split('').reverse().join(''),36)-11)/7;if(!Number.isInteger(n)||n<0||n>60000)return null;const x=new Date(Date.UTC(1900,0,1)+n*864e5);return {sy:x.getUTCFullYear(),sm:x.getUTCMonth()+1,sd:x.getUTCDate()}}catch(e){return null}}
+let invPend=null;try{const h=location.hash.match(/[#&]g=([0-9a-z]{2,8})/);if(h){invPend=invDec(h[1]);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+function openInvite(a){show('#hub',false);show('#fortune',true);openGunghap();$('#fortIn h2').textContent='💌 궁합 초대장이 왔어요!';
+  $('#fortIn .kw').textContent='친구가 당신과의 궁합을 궁금해해요. 내 생일만 넣으면 바로 나와요. (친구 생일은 화면에 보이지 않아요)';
+  const labs=document.querySelectorAll('#fortIn .bf .lab');if(labs[1])labs[1].hidden=true;const row=$('#gby').closest('.bfrow');row.hidden=true;$('#invBox').hidden=true;
+  $('#goBtn').onclick=()=>{let y=+$('#gay').value,m=+$('#gam').value,d=+$('#gad').value;if($('#gLunar').checked){const t=C.ymd(C.fromLunar(y,m,d));y=t.y;m=t.m;d=t.d}showGunghap({sy:y,sm:m,sd:d},a);$('#fortIn').insertAdjacentHTML('beforeend','<button class="gold" data-sv="gunghap" style="width:100%;margin-top:8px">💌 나도 다른 사람에게 초대장 보내기</button>')};
+  say('궁합 초대장이 왔어요! 생일만 알려 주세요.',4);act('surprise')}
 function openGunghap(){const p=P()||{};const f=(id,y,m,d)=>`<div class="bfrow"><select id="${id}y">${Array.from({length:91},(_,i)=>2015-i).map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('')}</select><span>년</span>
     <select id="${id}m">${Array.from({length:12},(_,i)=>i+1).map(v=>`<option ${v===m?'selected':''}>${v}</option>`).join('')}</select><span>월</span>
     <select id="${id}d">${Array.from({length:31},(_,i)=>i+1).map(v=>`<option ${v===d?'selected':''}>${v}</option>`).join('')}</select><span>일</span></div>`;
   $('#fortIn').innerHTML=`${back}<h2>💞 사주 궁합</h2><p class="kw">두 사람의 생일(양력)로 일간·일지·띠·오행을 맞춰 봐요. 이름은 받지 않아요.</p>
    <div class="bf"><div class="lab">나</div>${f('ga',p.cal==='solar'&&p.y?p.y:1998,p.cal==='solar'&&p.m?p.m:1,p.cal==='solar'&&p.d?p.d:1)}<div class="lab">그 사람</div>${f('gb',1998,1,1)}
-   <label class="rem"><input type="checkbox" id="gLunar"> 둘 다 음력으로 입력했어요</label><button class="gold" id="goBtn">궁합 보기</button></div>`;
+   <label class="rem"><input type="checkbox" id="gLunar"> 둘 다 음력으로 입력했어요</label><button class="gold" id="goBtn">궁합 보기</button></div>
+   <div class="sum" id="invBox"><b class="serif">💌 궁합 초대장 보내기</b><p>그 사람 생일을 모르면 초대장을 보내 보세요. 받은 사람이 자기 생일만 넣으면 바로 궁합이 나와요. 링크엔 위에 넣은 내 생일이 숫자로 바뀌어 들어가고, 이름은 들어가지 않아요.</p><button class="line" id="invBtn" style="width:100%">💌 초대장 링크 보내기</button></div>`;
+  $('#invBtn').onclick=async()=>{let y=+$('#gay').value,m=+$('#gam').value,d=+$('#gad').value;if($('#gLunar').checked){const t=C.ymd(C.fromLunar(y,m,d));y=t.y;m=t.m;d=t.d}
+    const u=`https://tpl-studio.github.io/tarot/#g=${invEnc(y,m,d)}`,text='💞 우리 사주 궁합 몇 점일까? 생일만 넣으면 바로 나와!';window.MORE&&MORE.use('invite');window.MORE&&MORE.check();
+    try{if(navigator.share){await navigator.share({title:'설이네 점집 궁합 초대장',text,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(text+' '+u);toast('초대장 링크를 복사했어요. 카톡에 붙여 넣어 보내세요!')}catch(e){toast(u,6000)}};
   $('#goBtn').onclick=()=>{const rd=id=>{let y=+$('#'+id+'y').value,m=+$('#'+id+'m').value,d=+$('#'+id+'d').value;if($('#gLunar').checked){const t=C.ymd(C.fromLunar(y,m,d));return {sy:t.y,sm:t.m,sd:t.d}}return {sy:y,sm:m,sd:d}};showGunghap(rd('ga'),rd('gb'))};
   say('두 분의 생일을 알려 주세요. 기운이 얼마나 잘 맞는지 봐 드릴게요.',4)}
 function showGunghap(a,b){const R=gunghapCalc(a,b);
@@ -458,7 +471,9 @@ function showGunghap(a,b){const R=gunghapCalc(a,b);
   `나의 연애 스타일 ${R.ia.l}`,`그 사람의 연애 스타일 ${R.ib.l}`,...R.notes.map(n=>n[0].replace(/^\S+\s/,'')+': '+n[1])]};
   render(html);say(`두 분의 궁합은 ${R.sc}점, ${R.v[0]}이에요.`,4);act(R.sc>=85?'love':R.sc>=65?'happy':'yes')}
 // 공유 이미지(설이 흉상 · 이름·생일은 넣지 않음)
-async function shareImg(){if(!last)return;const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+async function shareImg(){const blob=await shareBlob();if(!blob)return;const dl=window.claude?await cap('downloads'):null;
+  if(dl){try{await dl.save({filename:'seol-fortune.png',data:blob});toast('저장했어요')}catch(e){}}else saveBlob(blob,'seol-fortune.png')}
+async function shareBlob(){if(!last)return null;const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1d2350');bg.addColorStop(1,'#07080f');g.fillStyle=bg;g.fillRect(0,0,W,H);
   g.strokeStyle='rgba(226,184,102,.6)';g.lineWidth=4;g.strokeRect(40,40,W-80,H-80);g.textAlign='center';
   g.fillStyle='#e2b866';g.font='32px "Gowun Dodum",sans-serif';g.fillText('DOG FORTUNE HOUSE',W/2,150);
@@ -473,16 +488,16 @@ async function shareImg(){if(!last)return;const W=1080,H=1920,c=document.createE
   g.beginPath();g.arc(W/2,cy,r,0,7);g.strokeStyle='#e2b866';g.lineWidth=8;g.stroke();
   g.textAlign='center';g.fillStyle='#f4ecdb';g.font='36px "Gowun Batang",serif';wrapText(g,last.dog,W/2,1760,W-240,44,1);
   g.fillStyle='#e2b866';g.font='bold 34px "Gowun Dodum",sans-serif';g.fillText('나도 보기 👉 tpl-studio.github.io/tarot',W/2,1830);
-  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const dl=window.claude?await cap('downloads'):null;
-  if(dl){try{await dl.save({filename:'seol-fortune.png',data:blob});toast('저장했어요')}catch(e){}}else saveBlob(blob,'seol-fortune.png')}
+  return await new Promise(r=>c.toBlob(r,'image/png'))}
 
 // 점집 메뉴(허브)
-const SERV=[['tarot','🔮','타로','속마음·재회·양자택일'],['gunghap','💞','사주 궁합','둘의 기운 점수'],['today','⭐','오늘의 운세','띠별·별자리'],['saju','📜','사주','타고난 기운·2027'],['tojeong','🐉','2027 신년 신수','토정비결식'],['dream','💭','꿈해몽','어젯밤 그 꿈']];
-function paintHub(){$('#hubIn').innerHTML=`<h2>🏮 설이네 점집</h2><p class="kw">설이 도사가 무엇을 봐 드릴까요?</p>${window.EV?EV.banner():''}
-   <div class="hubg">${SERV.map(s=>`<button data-sv="${s[0]}"><b>${s[1]}</b><span>${s[2]}</span><small>${s[3]}</small></button>`).join('')}</div>
-   <div class="menu" id="menuHub" style="margin-top:12px"></div>`;if(typeof paintMenus==='function')paintMenus()}
-function go(sv){show('#hub',false);if(sv==='tarot'){openSetup();return}show('#fortune',true);({today:()=>openToday(),gunghap:openGunghap,saju:openSaju,tojeong:openTojeong,dream:()=>openDream('')})[sv]()}
-function openHub(){['#setup','#result','#history','#fortune'].forEach(x=>show(x,false));ST.phase='hub';paintHub();show('#hub',true);$('#topbtn').style.display='block';say((window.EV&&EV.greet())||'어서 오세요, 설이네 점집이에요. 무엇이 궁금하신가요?',4);act('greet')}
+const SERV0=[['tarot','🔮','타로','속마음·재회·양자택일'],['gunghap','💞','사주 궁합','둘의 기운 점수'],['today','⭐','오늘의 운세','띠별·별자리'],['saju','📜','사주','타고난 기운·2027'],['tojeong','🐉','2027 신년 신수','토정비결식'],['dream','💭','꿈해몽','어젯밤 그 꿈']];
+const SERVF=()=>[...SERV0,...(window.MORE?MORE.SERV:[])];
+function paintHub(){$('#hubIn').innerHTML=`<h2>🏮 설이네 점집</h2><p class="kw">설이 도사가 무엇을 봐 드릴까요?</p>${window.EV?EV.banner():''}${window.MORE?`<div class="evw" style="margin-top:0">${MORE.pollBanner()}</div>`:''}
+   <div class="hubg">${SERVF().map(s=>`<button data-sv="${s[0]}"><b>${s[1]}</b><span>${s[2]}</span><small>${s[3]}</small></button>`).join('')}</div>
+   <div class="menu" id="menuHub" style="margin-top:12px"></div><p class="kw" style="text-align:center;margin-top:12px"><a href="card/" style="color:var(--gold2)">📚 타로 카드 사전</a> · <a href="ddi2027.html" style="color:var(--gold2)">🐉 2027 띠별 운세</a></p>`;if(typeof paintMenus==='function')paintMenus()}
+function go(sv){if(window.MORE)MORE.use('sv_'+sv);if(!SERV0.some(x=>x[0]===sv)){window.MORE&&MORE.go(sv);return}show('#hub',false);if(sv==='tarot'){openSetup();return}show('#fortune',true);({today:()=>openToday(),gunghap:openGunghap,saju:openSaju,tojeong:openTojeong,dream:()=>openDream('')})[sv]()}
+function openHub(){if(invPend){const a=invPend;invPend=null;['#setup','#result','#history'].forEach(x=>show(x,false));openInvite(a);$('#topbtn').style.display='block';return}['#setup','#result','#history','#fortune'].forEach(x=>show(x,false));ST.phase='hub';paintHub();show('#hub',true);$('#topbtn').style.display='block';say((window.EV&&EV.greet())||'어서 오세요, 설이네 점집이에요. 무엇이 궁금하신가요?',4);act('greet')}
 document.addEventListener('click',e=>{const s=e.target.closest('[data-sv]');if(s){go(s.dataset.sv);return}if(e.target.closest('[data-hub]'))openHub()});
 return {openHub,go,daily,sajuRead,tojeong,dreamRead,sipsung,DREAMS}
 }
