@@ -89,7 +89,7 @@
     rnd.shuffle(nums);
     const ans = answers(D, kind, cards, revs, rnd);
     const items = [1, 2, 3, 4].map(n => { const k = nums.indexOf(n); return { n, card: cards[k], rev: revs[k], text: ans[k], en: enName(D, cards[k]) + (revs[k] ? ' (reversed)' : '') }; });
-    return { title: pre + key + post, pre, key, post, en, tag, ev, items };
+    return { title: pre + key + post, pre, key, post, en, tag, kind, ev, items };
   }
 
   G.SeolToday = { plan, P };
