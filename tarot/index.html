@@ -697,14 +697,14 @@ function buildPhotoMaster(){
   const halo=new THREE.Mesh(new THREE.CircleGeometry(1.25,48),new THREE.MeshBasicMaterial({color:'#e2b866',transparent:true,opacity:.14,depthWrite:false}));halo.position.set(0,Hh*.82,-.05);root.add(halo);
   const bodyM=new THREE.Mesh(new THREE.PlaneGeometry(Ww,Hh,30,36),new THREE.MeshBasicMaterial({map:tb,transparent:true,alphaTest:.03,color:tint}));bodyM.position.y=Hh/2;root.add(bodyM);
   const pivot=new THREE.Group();pivot.position.set(0,Hh*(1-hc),.01);root.add(pivot);
-  const HC2=hc*294/288,headM=new THREE.Mesh(new THREE.PlaneGeometry(Ww,Hh*HC2,18,14),new THREE.MeshBasicMaterial({map:th,transparent:true,alphaTest:.03,color:tint}));headM.position.y=Hh*HC2/2;pivot.add(headM);
+  const HC2=hc*294/288,headM=new THREE.Mesh(new THREE.PlaneGeometry(Ww,Hh*HC2,48,40),new THREE.MeshBasicMaterial({map:th,transparent:true,alphaTest:.03,color:tint}));headM.position.y=Hh*HC2/2;pivot.add(headM);
   const faces={base:th};Object.entries(SEOL_FACE).forEach(([k,u])=>{const tx=L.load(u);tx.encoding=THREE.sRGBEncoding;faces[k]=tx});
   const st={blink:2.5,gest:0,shuffle:0,tilt:0,talk:0,smile:0,surp:0};let cur='base';
   const face=k=>{if(cur!==k&&faces[k]){headM.material.map=faces[k];headM.material.needsUpdate=true;cur=k}};
   function update(t,dt){
     // 표정: 눈 깜빡임(3~5초마다) · 말할 때 입 움직임 · 결과 때 웃음
     st.blink-=dt;if(st.blink<-.13)st.blink=2.8+rng()*2.5;if(st.smile>0)st.smile-=dt;if(st.surp>0)st.surp-=dt;
-    face(st.surp>0?'surprise':st.blink<0?'blink':st.smile>0?'smile':st.talk>0&&Math.sin(t*14)>0?'talk':'base');
+    face(st.surp>0?'surprise':st.blink<0?'blink':st.smile>0?'smile':st.talk>0&&!(st.voiced>0)&&Math.sin(t*14)>0?'talk':'base');
     const br=1+Math.sin(t*1.6)*.006;bodyM.scale.y=br;bodyM.position.y=Hh*br/2;pivot.position.y=Hh*(1-hc)*br;
     let rz=Math.sin(t*.7)*.025-S.look.x*.05+st.tilt,bob=0;
     if(st.talk>0){st.talk-=dt;bob=Math.abs(Math.sin(t*9))*.025;rz+=Math.sin(t*4.5)*.02}
@@ -728,8 +728,19 @@ function buildPhotoMaster(){
   // ---- 공짜 움직임: 귀(머리판 윗부분만 휘게) · 몸짓 · 버릇 · 감정 표시 ----
   const geo=headM.geometry,P0=Float32Array.from(geo.attributes.position.array),HH=Hh*HC2,TOP=HH/2,EB=TOP-HH*.33;
   const EAR=[{x:-Ww*.15,y:EB,a:0,t:0},{x:Ww*.13,y:EB,a:0,t:0}];   // 왼귀·오른귀 (밑동 기준점, 각도, 목표)
+  // 입(머리 그림 586×294에서 입 선 x276·y206): 목소리 크기만큼 아래턱을 내리고 입 안을 보여 줌
+  const MXp=(276/586-.5)*Ww,MYp=(.5-206/294)*HH,JW=Ww*.075,JH=HH*.19,JMAX=HH*.05;let jaw=0;
+  const jawAt=(x,y)=>{if(jaw<1e-4||y>MYp+HH*.004||y<MYp-JH)return 0;const dx=(x-MXp)/JW;if(Math.abs(dx)>=1)return 0;
+    const wx=(1-dx*dx)*(1-dx*dx),u=(MYp-y)/JH,wy=Math.min(1,u/.06)*(u<.45?1:1-(u-.45)/.55);return jaw*JMAX*wx*Math.max(0,wy)};
+  const mcv=document.createElement('canvas');mcv.width=128;mcv.height=96;{const g=mcv.getContext('2d'),gr=g.createRadialGradient(64,30,4,64,40,62);
+    gr.addColorStop(0,'#16050a');gr.addColorStop(.75,'#24080d');gr.addColorStop(1,'rgba(36,8,13,0)');g.fillStyle=gr;g.beginPath();g.ellipse(64,46,58,44,0,0,7);g.fill();
+    const tg=g.createLinearGradient(0,70,0,96);tg.addColorStop(0,'rgba(170,70,84,.85)');tg.addColorStop(1,'rgba(140,52,66,.9)');g.fillStyle=tg;g.beginPath();g.ellipse(64,86,24,13,0,0,7);g.fill()}
+  const mTex=new THREE.CanvasTexture(mcv);mTex.encoding=THREE.sRGBEncoding;
+  const mouthM=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:mTex,transparent:true,depthWrite:false,opacity:0}));
+  mouthM.renderOrder=2;headM.renderOrder=1;mouthM.position.set(MXp,MYp,.002);headM.add(mouthM);
+  function setJaw(v){jaw=v;const h=JMAX*v*1.1;mouthM.material.opacity=Math.min(1,v*5);mouthM.scale.set(JW*(.7+v*.55),Math.max(1e-4,h),1);mouthM.position.y=MYp-h*.46;mouthM.visible=v>.02}
   function warpEars(){const a=geo.attributes.position.array;let ch=false;
-    for(let i=0;i<a.length;i+=3){const x=P0[i],y=P0[i+1];if(y<=EB){if(a[i]!==x||a[i+1]!==y){a[i]=x;a[i+1]=y;ch=true}continue}
+    for(let i=0;i<a.length;i+=3){const x=P0[i],y=P0[i+1];if(y<=EB){const ny=y-jawAt(x,y);if(a[i]!==x||a[i+1]!==ny){a[i]=x;a[i+1]=ny;ch=true}continue}
       const e=x<0?EAR[0]:EAR[1],w=Math.min(1,(y-EB)/(TOP-EB)),cx=Math.min(1,Math.max(0,(Math.abs(x)-Ww*.03)/(Ww*.07))),k=w*w*(3-2*w)*cx*cx*(3-2*cx),ang=e.a*k,c=Math.cos(ang),s2=Math.sin(ang),dx=x-e.x,dy=y-e.y;
       const nx=e.x+dx*c-dy*s2,ny=e.y+dx*s2+dy*c;if(a[i]!==nx||a[i+1]!==ny){a[i]=nx;a[i+1]=ny;ch=true}}
     if(ch)geo.attributes.position.needsUpdate=true}
@@ -787,6 +798,9 @@ function buildPhotoMaster(){
     xRZ=o.rz;pivot.rotation.z+=xRZ;pivot.position.y+=o.ry;pivot.position.x=o.hx;headM.scale.y=o.sy;root.rotation.z=o.br;
     let hy=0;if(hop>0){hop=Math.max(0,hop-dt*2.4);hy=Math.sin((1-hop)*Math.PI)*.18}root.position.y=-.04+hy+o.by;if(!st.shuffle)root.position.x=o.bx;
     // 귀
+    {const lv=window.voiceLevel?window.voiceLevel():-1;let tgt=0;
+      if(lv>=0){tgt=Math.min(1,Math.max(0,(lv-.015)*7));st.voiced=.25}else if(st.voiced>0)st.voiced-=dt;
+      jaw+=(tgt-jaw)*Math.min(1,dt*(tgt>jaw?28:16));setJaw(jaw);pivot.position.y+=jaw*.012}
     EAR.forEach(e=>{e.a+=(e.t-e.a)*Math.min(1,dt*14)});warpEars();warpTail(t,dt);
     // 버릇
     if(!run.length&&st.talk<=0){idleT-=dt;if(idleT<=0){idleT=6+Math.random()*5;IDLE[Math.floor(Math.random()*IDLE.length)]()}}
@@ -875,10 +889,12 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VLINES=["멍. 설이네 타로에 오신 걸 환영해요.", "어서 오세요. 무엇이 궁금하신가요?", "킁킁… 카드에 당신의 기운을 섞는 중이에요.", "질문을 떠올리고, 카드를 훑다가 끌리는 곳에서 떼세요. 1장.", "질문을 떠올리고, 카드를 훑다가 끌리는 곳에서 떼세요. 3장.", "질문을 떠올리고, 카드를 훑다가 끌리는 곳에서 떼세요. 5장.", "질문을 떠올리고, 카드를 훑다가 끌리는 곳에서 떼세요. 10장.", "손가락으로 카드를 훑다가 끌리는 곳에서 떼세요. 1~5장.", "자, 발자국을 따라가 볼까요…", "거꾸로 나온 카드는 역방향이에요. 기운이 막혔거나 조심하라는 뜻이에요.", "설이가 꼬리 흔들며 응원할게요.", "멍! 오늘도 잘 해낼 거예요.", "간식처럼 좋은 일이 곧 굴러올 거예요.", "발자국은 당신이 만드는 거예요. 멍.", "킁킁… 좋은 냄새가 나요. 곧 웃을 일이 생길 거예요.", "예스 쪽이에요! 카드들이 고개를 끄덕이고 있어요.", "반반이에요. 당신의 선택이 결과를 정해요.", "지금은 노 쪽이에요. 하지만 흐름은 바뀔 수 있어요.", "오늘의 카드가 도착했어요. 한 장 뒤집어 볼까요?", "출석 도장 꾹! 내일도 와 주세요.", "일주일 개근이에요! 설이 특별 카드를 드릴게요."],VBUF={};let vSrc=null;
 let vEnd=0;
-function voiceUrl(url,onLen){if(!SND.on)return;const c=audio();if(!c)return;const play=b=>{try{if(vSrc)vSrc.stop()}catch(e){}const s=c.createBufferSource(),g=c.createGain();g.gain.value=1.25;s.buffer=b;s.connect(g);g.connect(SND.m);s.start();vSrc=s;vEnd=c.currentTime+b.duration;S.master.st.talk=b.duration;onLen&&onLen(b.duration)};
+// 설이 목소리 크기(0~): 말하는 동안만 값, 아니면 -1 → 입 움직임
+window.voiceLevel=()=>{try{if(!SND.an||!vSrc||!SND.ctx||SND.ctx.currentTime>vEnd+.05)return -1;SND.an.getFloatTimeDomainData(SND.buf);let r=0;for(let i=0;i<SND.buf.length;i++)r+=SND.buf[i]*SND.buf[i];return Math.sqrt(r/SND.buf.length)}catch(e){return -1}};
+function voiceUrl(url,onLen){if(!SND.on)return;const c=audio();if(!c)return;const play=b=>{try{if(vSrc)vSrc.stop()}catch(e){}const s=c.createBufferSource(),g=c.createGain();g.gain.value=1.25;s.buffer=b;s.connect(g);g.connect(SND.m);if(!SND.an){SND.an=c.createAnalyser();SND.an.fftSize=1024;SND.buf=new Float32Array(1024)}g.connect(SND.an);s.start();vSrc=s;vEnd=c.currentTime+b.duration;S.master.st.talk=b.duration;onLen&&onLen(b.duration)};
   if(VBUF[url]){play(VBUF[url]);return}fetch(url).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>c.decodeAudioData(a)).then(b=>{VBUF[url]=b;if(ST.phase==='focus')play(b)}).catch(()=>{})}
 function voice(t){const i=VLINES.indexOf(t);if(i<0||!SND.on)return false;const c=audio();if(!c)return false;const url=`voice/v${String(i).padStart(2,'0')}.mp3`;
-  const play=b=>{const at=Math.max(c.currentTime,vEnd+.25),wait=at-c.currentTime;const s=c.createBufferSource(),g=c.createGain();g.gain.value=1.25;s.buffer=b;s.connect(g);g.connect(SND.m);s.start(at);vSrc=s;vEnd=at+b.duration;
+  const play=b=>{const at=Math.max(c.currentTime,vEnd+.25),wait=at-c.currentTime;const s=c.createBufferSource(),g=c.createGain();g.gain.value=1.25;s.buffer=b;s.connect(g);g.connect(SND.m);if(!SND.an){SND.an=c.createAnalyser();SND.an.fftSize=1024;SND.buf=new Float32Array(1024)}g.connect(SND.an);s.start(at);vSrc=s;vEnd=at+b.duration;
     if(wait>.05){const el=$('#say');setTimeout(()=>{el.textContent=t;el.classList.add('on');S.master.st.talk=b.duration;sayT=Math.max(sayT,b.duration+.6)},wait*1000)}else{S.master.st.talk=b.duration;sayT=Math.max(sayT,b.duration+.6)}};
   if(VBUF[url]){play(VBUF[url]);return true}
   fetch(url).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>c.decodeAudioData(a)).then(b=>{VBUF[url]=b;play(b)}).catch(()=>{});return true}
