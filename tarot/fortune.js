@@ -478,11 +478,11 @@ async function shareImg(){if(!last)return;const W=1080,H=1920,c=document.createE
 
 // 점집 메뉴(허브)
 const SERV=[['tarot','🔮','타로','속마음·재회·양자택일'],['gunghap','💞','사주 궁합','둘의 기운 점수'],['today','⭐','오늘의 운세','띠별·별자리'],['saju','📜','사주','타고난 기운·2027'],['tojeong','🐉','2027 신년 신수','토정비결식'],['dream','💭','꿈해몽','어젯밤 그 꿈']];
-function paintHub(){$('#hubIn').innerHTML=`<h2>🏮 설이네 점집</h2><p class="kw">설이 도사가 무엇을 봐 드릴까요?</p>
+function paintHub(){$('#hubIn').innerHTML=`<h2>🏮 설이네 점집</h2><p class="kw">설이 도사가 무엇을 봐 드릴까요?</p>${window.EV?EV.banner():''}
    <div class="hubg">${SERV.map(s=>`<button data-sv="${s[0]}"><b>${s[1]}</b><span>${s[2]}</span><small>${s[3]}</small></button>`).join('')}</div>
    <div class="menu" id="menuHub" style="margin-top:12px"></div>`;if(typeof paintMenus==='function')paintMenus()}
 function go(sv){show('#hub',false);if(sv==='tarot'){openSetup();return}show('#fortune',true);({today:()=>openToday(),gunghap:openGunghap,saju:openSaju,tojeong:openTojeong,dream:()=>openDream('')})[sv]()}
-function openHub(){['#setup','#result','#history','#fortune'].forEach(x=>show(x,false));ST.phase='hub';paintHub();show('#hub',true);$('#topbtn').style.display='block';say('어서 오세요, 설이네 점집이에요. 무엇이 궁금하신가요?',4);act('greet')}
+function openHub(){['#setup','#result','#history','#fortune'].forEach(x=>show(x,false));ST.phase='hub';paintHub();show('#hub',true);$('#topbtn').style.display='block';say((window.EV&&EV.greet())||'어서 오세요, 설이네 점집이에요. 무엇이 궁금하신가요?',4);act('greet')}
 document.addEventListener('click',e=>{const s=e.target.closest('[data-sv]');if(s){go(s.dataset.sv);return}if(e.target.closest('[data-hub]'))openHub()});
 return {openHub,go,daily,sajuRead,tojeong,dreamRead,sipsung,DREAMS}
 }
