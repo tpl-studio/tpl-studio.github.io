@@ -698,7 +698,7 @@ function buildPhotoMaster(){
   let orig=null;
   async function hanbok(k){if(!orig)orig={body:tb,base:faces.base,blink:faces.blink,talk:faces.talk,smile:faces.smile,surprise:faces.surprise};
     let set=orig;if(HANBOK[k]){if(!cache[k]){const [h,sa,li]=HANBOK[k],out={};for(const [n,t] of Object.entries(orig))if(t)out[n]=await recolor(t,h,sa,li);cache[k]=out}set=cache[k]}
-    bodyM.material.map=set.body;bodyM.material.needsUpdate=true;['base','blink','talk','smile','surprise'].forEach(n=>{if(set[n])faces[n]=set[n]});cur=''}
+    vOK=k==='navy';if(!vOK)stopClip();bodyM.material.map=set.body;bodyM.material.needsUpdate=true;['base','blink','talk','smile','surprise'].forEach(n=>{if(set[n])faces[n]=set[n]});cur=''}
   // ---- 공짜 움직임: 귀(머리판 윗부분만 휘게) · 몸짓 · 버릇 · 감정 표시 ----
   const geo=headM.geometry,P0=Float32Array.from(geo.attributes.position.array),HH=Hh*HC2,TOP=HH/2,EB=TOP-HH*.33;
   const EAR=[{x:-Ww*.15,y:EB,a:0,t:0},{x:Ww*.13,y:EB,a:0,t:0}];   // 왼귀·오른귀 (밑동 기준점, 각도, 목표)
@@ -723,7 +723,7 @@ function buildPhotoMaster(){
     g.font='96px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,64,70);
     const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return emoTex[ch]=t}
   function emote(ch,n=1,spread=.5){for(let i=0;i<n;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:emoteTex(ch),transparent:true,depthWrite:false}));
-      sp.scale.set(.34,.34,1);const x=(n>1?(i/(n-1)-.5)*spread*2:.42)+(Math.random()-.5)*.08;sp.position.set(x,Hh*1.0,.2);root.add(sp);emo.push({sp,age:-i*.12,x})}}
+      sp.scale.set(.34,.34,1);sp.renderOrder=30;const x=(n>1?(i/(n-1)-.5)*spread*2:.42)+(Math.random()-.5)*.08;sp.position.set(x,Hh*1.0,.2);root.add(sp);emo.push({sp,age:-i*.12,x})}}
   // 몸짓 대본: 이름 → 길이(초)·매 순간 움직임
   const ACT={
     nod:{d:1.1,f:(p,o)=>{o.ry=-Math.abs(Math.sin(p*Math.PI*2))*.07;o.rx=0}},
@@ -753,7 +753,7 @@ function buildPhotoMaster(){
   // 가만히 있을 때 버릇(6~11초마다 하나)
   let idleT=6;const IDLE=[()=>{ears(-.22,0);setTimeout(()=>ears(0,0),260)},()=>{ears(0,.22);setTimeout(()=>ears(0,0),260)},()=>{ears(-.18,.18);setTimeout(()=>ears(0,0),700)},
     ()=>play('sniff'),()=>play(Math.random()<.5?'lookL':'lookR'),()=>{play('yawn');st.blink=-1.3},()=>{ears(.1,-.1);setTimeout(()=>ears(0,0),900)}];
-  let hop=0;function pet(){tail.boost=2;st.smile=1.8;hop=1;st.tilt=0;ears(.3,-.3);setTimeout(()=>ears(0,0),900)}
+  let hop=0;function pet(){if(typeof stopClip==='function')stopClip();tail.boost=2;st.smile=1.8;hop=1;st.tilt=0;ears(.3,-.3);setTimeout(()=>ears(0,0),900)}
   let xRZ=0;const _up=update;function update2(t,dt){pivot.rotation.z-=xRZ;_up(t,dt);
     // 몸짓 섞기
     const o={rz:0,ry:0,rx:0,sy:1,by:0,bx:0,br:0,hx:0};for(let i=run.length-1;i>=0;i--){const r=run[i];r.t0+=dt;const p=r.t0/r.a.d;if(p>=1){run.splice(i,1);continue}const q={rz:0,ry:0,sy:1,by:0,bx:0,br:0,hx:0};r.a.f(p,q,r.t0);
@@ -768,7 +768,31 @@ function buildPhotoMaster(){
     for(let i=emo.length-1;i>=0;i--){const e=emo[i];e.age+=dt;const a=Math.max(0,e.age);e.sp.visible=e.age>=0;e.sp.position.y=Hh*1.0+a*.55;e.sp.position.x=e.x+Math.sin(a*5)*.04;
       e.sp.material.opacity=a<.2?a/.2:Math.max(0,1-(a-.9)/.6);const sc=.3+Math.min(1,a*4)*.06;e.sp.scale.set(sc,sc,1);if(a>1.5){root.remove(e.sp);e.sp.material.dispose();emo.splice(i,1)}}
   }
-  return {root,st,update:update2,meshes:[bodyM,headM],head:headM,hanbok,pet,act,ears};
+  // ---- 진짜 영상 설이(초록 배경을 화면에서 바로 지움). 영상이 없거나 못 틀면 위 사진 움직임 그대로 ----
+  // 영상 틀: 720×1280, 설이 사진(586×726)이 x29·y310에 높이 820px로 놓임 → 사진 판과 정확히 겹치게
+  const VK=(Hh/720)*(726/820),VW=720*VK,VH=1280*VK,VCY=(1280/2-(310+820))*-VK;
+  const vMat=new THREE.MeshBasicMaterial({color:tint,transparent:true,depthWrite:false,opacity:0});
+  vMat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
+      vec4 texelColor=texture2D(map,vUv);float gk=texelColor.g-max(texelColor.r,texelColor.b);float ka=1.0-smoothstep(.10,.24,gk);
+      texelColor.g=min(texelColor.g,max(texelColor.r,texelColor.b)*1.04+.015);texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;diffuseColor.a*=ka;
+    #endif`)};
+  const vPlane=new THREE.Mesh(new THREE.PlaneGeometry(VW,VH),vMat);vPlane.position.set(0,VCY,.03);vPlane.visible=false;vPlane.renderOrder=20;root.add(vPlane);
+  const CLIPS=['focus','listen','paw','shuffle','ponder','happy','worry','dance'],VID={};let vCur=null,vOK=true;
+  function vid(n){if(VID[n])return VID[n];const v=document.createElement('video');v.src=`video/seol_${n}.mp4`;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
+    v.preload='auto';v.crossOrigin='anonymous';const tx=new THREE.VideoTexture(v);tx.encoding=THREE.sRGBEncoding;tx.minFilter=THREE.LinearFilter;return VID[n]={v,tx,ready:false,bad:false}}
+  function preload(){CLIPS.forEach(n=>{const o=vid(n);o.v.addEventListener('canplaythrough',()=>o.ready=true,{once:true});o.v.addEventListener('error',()=>o.bad=true,{once:true});o.v.load()})}
+  function stopClip(){if(!vCur)return;const o=vCur;vCur=null;o.v.pause();vPlane.visible=false;vMat.opacity=0;bodyM.visible=headM.visible=true}
+  function clip(n){if(!vOK||window.__noVideo)return false;const o=vid(n);if(o.bad)return false;stopClip();
+    o.v.currentTime=0;const p=o.v.play();if(!p||!p.then){return false}
+    vCur=o;vMat.map=o.tx;vMat.needsUpdate=true;let shown=false;
+    const show=()=>{if(vCur!==o||shown)return;shown=true;vPlane.visible=true;vMat.opacity=1;bodyM.visible=headM.visible=false};
+    if(o.v.requestVideoFrameCallback)o.v.requestVideoFrameCallback(()=>show());else o.v.addEventListener('playing',()=>setTimeout(show,60),{once:true});
+    o.v.onended=()=>{if(vCur===o)stopClip()};p.catch(()=>{if(vCur===o){vCur=null;vPlane.visible=false}o.bad=true});return true}
+  const ACT_CLIP={greet:'listen',yes:'listen',think:'focus',happy:'happy',love:'happy',worry:'worry',dance:'dance',paw:'paw',shuffle:'shuffle',ponder:'ponder',focus:'focus',listen:'listen'};
+  const _act=act;function act2(n){const c=ACT_CLIP[n];
+    if(c&&clip(c)){if(n==='happy'||n==='love')emote(n==='love'?'💗':'💖',3,.55);else if(n==='worry')setTimeout(()=>emote('💧'),300);else if(n==='dance'){emote('🎵',2,.6);[2,3.5].forEach(k=>setTimeout(()=>emote('🎶'),k*1000))}else if(n==='think')emote('✨');return}
+    _act(n)}
+  return {root,st,update:update2,meshes:[bodyM,headM,vPlane],head:headM,hanbok,pet,act:act2,ears,preload,clip,stopClip};
 }
 /* ============ 8. 카드 오브젝트 · 움직임 ============ */
 const tweens=[];
@@ -883,7 +907,7 @@ function deal(){
   if(ST.mode.id==='choice'){const base=MODE('choice'),cl=v=>v.replace(/[<>"'`{}]/g,'').trim().slice(0,8),a=cl($('#ain').value)||'A',b=cl($('#bin').value)||'B';
     ST.mode={...base,pos:[base.pos[0],`${josa(a,'을','를')} 고르면`,`${a}의 결과`,`${josa(b,'을','를')} 고르면`,`${b}의 결과`]}}show('#setup',false);ST.phase='shuffle';
   ST.deck=shuffleDeck();const n=S.portrait?17:21;ST.deck.slice(0,n).forEach(d=>loadArt(DECK[d.i]));
-  say('킁킁… 카드에 당신의 기운을 섞는 중이에요.');for(let k=0;k<10;k++)rustle(.06,k*.2);hint('설이가 카드를 섞고 있어요');S.master.st.shuffle=2.2;
+  say('킁킁… 카드에 당신의 기운을 섞는 중이에요.');S.master.act('shuffle');for(let k=0;k<10;k++)rustle(.06,k*.2);hint('설이가 카드를 섞고 있어요');S.master.st.shuffle=2.2;
   for(let k=0;k<n;k++){const d=ST.deck[k],g=makeCard(d.i);g.position.set(0,.06+k*.01,-.9);g.rotation.set(-Math.PI/2,0,0);ST.spread.push({g,d,picked:false});
     // 섞기: 좌우로 튀었다가 다시 모임
     const a=k/n*Math.PI*2,ring=1.25;tween(g,{px:Math.cos(a)*ring,py:.9+Math.sin(a)*.5,pz:-1.2+Math.sin(a)*.35,rx:-.25,ry:0,rz:-a*.3},.55,k*.035);
@@ -892,7 +916,7 @@ function deal(){
   // 부채꼴로 펼치기
   setTimeout(()=>{const span=S.portrait?1.75:2.6;ST.spread.forEach((c,k)=>{const a=(k/(n-1)-.5)*span*.42,R=S.portrait?3.4:4.2;
       tween(c.g,{px:Math.sin(a)*R*.95,py:.04+k*.002,pz:-.1-Math.cos(a)*R+R*.92,rx:-Math.PI/2,ry:0,rz:-a},.55,k*.025)});
-    setTimeout(()=>{ST.phase='pick';S.master.st.gest=1.4;const m=ST.mode;
+    setTimeout(()=>{ST.phase='pick';S.master.st.gest=1.4;S.master.act('paw');const m=ST.mode;
       say(ST.daily?'오늘의 카드가 도착했어요. 한 장 뒤집어 볼까요?':m.free?'손가락으로 카드를 훑다가 끌리는 곳에서 떼세요. 1~5장.':`질문을 떠올리고, 카드를 훑다가 끌리는 곳에서 떼세요. ${m.count}장.`,4.5);updatePickHint()},700)},2300);
 }
 function updatePickHint(){const m=ST.mode,k=ST.picks.length;hint(m.free?`끌리는 카드 선택 (${k}/5)`:`카드를 골라 주세요 (${k}/${m.count})`);$('#pickbar').style.display=m.free&&k>0&&ST.phase==='pick'?'flex':'none'}
@@ -928,6 +952,7 @@ function focusBack(k){const p=ST.picks[k];if(!p||!p.home)return;const g=p.c.g,sp
 function focusNext(){clearTimeout(focusT);if(FK>=0)focusBack(FK);FK++;
   if(ST.phase!=='focus')return;
   if(FK>=ST.picks.length){$('#focus').classList.remove('on');$('#skipBtn').style.display='none';ST.phase='reveal';setTimeout(showResult,450);return}
+  if(FK===0&&ST.picks.length>1)S.master.act('ponder');
   const p=ST.picks[FK],g=p.c.g,c=DECK[p.i];p.home={px:g.position.x,py:g.position.y,pz:g.position.z,rz:g.rotation.z};
   const dir=new THREE.Vector3();S.cam.getWorldDirection(dir);const at=S.cam.position.clone().addScaledVector(dir,3.4);
   tween(g,{px:at.x,py:at.y-.2,pz:at.z,rx:Math.asin(dir.y),ry:Math.PI,rz:p.rev?Math.PI:0,s:1.9},.55);
@@ -1158,7 +1183,7 @@ function askFeedback(){let h=[];try{h=JSON.parse(localStorage.getItem('seoltarot
   const box=document.createElement('div');box.id='fbBox';box.className='sum';box.innerHTML=`<b class="serif" style="color:var(--gold2)">지난번 설이의 예감, 맞았나요?</b><p class="kw" style="margin:4px 0">${esc(new Date(r.at).toLocaleDateString('ko-KR'))} · ${esc(r.cat)}${r.q?' · '+esc(r.q):''} → ${esc(r.pred)}</p><div class="row" style="margin-top:6px"><button class="line" data-fb="1">👍 맞았어요</button><button class="line" data-fb="0">👎 아니에요</button></div>`;
   $('#setup .wrap').insertBefore(box,$('#setup .wrap').children[1]);box.onclick=e=>{const b=e.target.closest('[data-fb]');if(!b)return;r.fb=b.dataset.fb==='1';try{localStorage.setItem('seoltarot',JSON.stringify(h))}catch(err){}
     box.innerHTML=r.fb?'<p style="margin:0">멍! 설이 꼬리가 하늘까지 올라갔어요. 고마워요 ♥</p>':'<p style="margin:0">킁… 다음엔 더 잘 맞혀 볼게요. 알려 줘서 고마워요.</p>';if(r.fb){S.master.st.smile=2.5;addAff(2)}setTimeout(()=>box.remove(),2600)}}
-function openSetup(){ST.daily=false;setTimeout(askFeedback,600);ST.phase='setup';hint('');paintSetup();show('#setup',true);$('#topbtn').style.display='block';say('어서 오세요. 무엇이 궁금하신가요?')}
+function openSetup(){try{S.master.act('listen')}catch(e){}ST.daily=false;setTimeout(askFeedback,600);ST.phase='setup';hint('');paintSetup();show('#setup',true);$('#topbtn').style.display='block';say('어서 오세요. 무엇이 궁금하신가요?')}
 function openHistory(){let h=[];try{h=JSON.parse(localStorage.getItem('seoltarot')||'[]')}catch(e){}
   const fbs=h.filter(x=>x.fb!=null),hit=fbs.filter(x=>x.fb).length;
   $('#histIn').innerHTML=`<h2>상담 기록</h2>${fbs.length?`<p class="kw">설이 예감 적중: <b style="color:var(--gold2)">${hit}/${fbs.length}</b> (${Math.round(hit/fbs.length*100)}%)</p>`:''}${h.length?h.map(r=>`<div class="hist"><div class="pos">${new Date(r.at).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${esc(r.mode)} · ${esc(r.cat)}</div><div>${esc(r.cards.join(', '))}</div>${r.q?`<div class="kw">질문: ${esc(r.q)}</div>`:''}<div class="kw">조언: ${esc(r.advice)}</div></div>`).join(''):'<p class="kw">아직 기록이 없어요. 이 브라우저에만 저장돼요.</p>'}
@@ -1171,7 +1196,7 @@ $('#readBtn').onclick=()=>{if(ST.picks.length)reveal()};
 $('#dailyBtn').onclick=()=>{S.introGo=true;audio();$('#snd').style.display='block';$('#topbtn').style.display='block';$('#start').hidden=true;startDaily()};
 function firstGuide(go){let seen=false;try{seen=localStorage.getItem('seoltarot_guide')==='1'}catch(e){}if(seen)return go();$('#guide').hidden=false;$('#guideOk').onclick=()=>{try{localStorage.setItem('seoltarot_guide','1')}catch(e){}$('#guide').hidden=true;go()}}
 if(!window.claude){if(INAPP){$('#inappHint').hidden=false;$('#outBtn').onclick=openOutside}if(IOS)$('#muteHint').hidden=false}
-$('#startBtn').onclick=()=>{S.introGo=true;audio();$('#snd').style.display='block';$('#start').hidden=true;firstGuide(()=>FORT?FORT.openHub():openSetup())};
+$('#startBtn').onclick=()=>{try{S.master.preload&&S.master.preload()}catch(e){}S.introGo=true;audio();$('#snd').style.display='block';$('#start').hidden=true;firstGuide(()=>FORT?FORT.openHub():openSetup())};
 $('#snd').onclick=()=>{SND.on=!SND.on;audio();if(SND.m)SND.m.gain.value=SND.on?.6:0;$('#snd').textContent=SND.on?'소리 켬':'소리 끔';$('#snd').setAttribute('aria-pressed',SND.on)};
 document.addEventListener('pointerdown',()=>{if(SND.ctx&&SND.on){audio()}},true);
 const cvs=document.getElementById('gl');
