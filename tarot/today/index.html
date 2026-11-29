@@ -34,6 +34,13 @@ h1{font-family:"Gowun Batang",serif;font-size:28px;margin:18px 0 4px;text-shadow
 .card h3{margin:0 0 4px;font-size:17px}.card .en{color:var(--cy);font-size:12px;margin:0 0 6px;letter-spacing:.02em}
 .card p{margin:0;font-size:15px}
 .more{display:block;text-align:center;margin:20px 0 8px;padding:15px;border-radius:10px;text-decoration:none;font-weight:700;color:#04101f;background:linear-gradient(120deg,#5ff0ff,#7d8bff 60%,#b48cff);box-shadow:0 0 22px rgba(95,240,255,.45)}
+.long{margin-top:10px;border-top:1px dashed rgba(95,240,255,.25);padding-top:10px}
+.long h4{margin:12px 0 3px;font-size:14px;color:var(--cy);letter-spacing:.02em}
+.long p{margin:0;font-size:15px;line-height:1.75}
+.long .hook{font-family:"Gowun Batang",serif;font-size:17px;color:#fff3c4;margin:2px 0 4px}
+.long .seol{margin-top:12px;padding:10px 12px;border-radius:8px;background:rgba(155,123,255,.12);border:1px solid rgba(155,123,255,.35)}
+.fold{margin-top:10px;width:100%;border:1px solid rgba(95,240,255,.4);background:rgba(95,240,255,.06);color:var(--cy);border-radius:8px;padding:9px;font:inherit;font-size:14px;cursor:pointer}
+.card{grid-template-columns:86px 1fr}.card .body{grid-column:1/-1}
 .foot{color:var(--soft);font-size:12px;text-align:center;margin-top:14px}
 .empty{color:var(--soft);text-align:center;padding:30px 0}
 </style>
@@ -59,6 +66,27 @@ h1{font-family:"Gowun Batang",serif;font-size:28px;margin:18px 0 4px;text-shadow
   const pick = Number((location.hash.match(/\d/) || [q.get('n')])[0]) || 0;
   let D;
   try { D = await (await fetch('data.json', { cache: 'no-store' })).json(); } catch (e) { document.getElementById('out').innerHTML = '<p class="empty">잠시 후 다시 열어 주세요 🙏</p>'; return; }
+  const LOVEK = ['cho', 'who', 'inner', 'yes', 'again', 'trait', 'place', 'when'], MONEYK = ['job', 'money', 'month'];
+  const longRead = (it, kind, title) => {
+    const c = it.card, rev = it.rev;
+    let ans = it.text.replace(/^[^·]*·\s*/, '').replace(c.advice, '').trim();
+    const seen = new Set([ans]);
+    const sec = (h, t, wrap) => { if (!t || seen.has(t)) return ''; seen.add(t); return `<h4>${h}</h4><p>${esc(wrap ? wrap(t) : t)}</p>`; };
+    let h = `<div class="long"><p class="hook">${esc(c.cold || '')}</p>`;
+    h += `<p>「${esc(title)}」 — ${it.n}번을 고른 당신에게 나온 카드는 <b>${esc(c.name)}${rev ? ' (역방향)' : ''}</b>이에요. 카드 속에는 ${esc(c.scene || c.name)}의 모습이 담겨 있어요. 이 카드의 열쇠는 「${esc(c.kw || '')}」예요.</p>`;
+    h += `<h4>🔮 질문에 대한 답</h4><p>${esc(ans)}</p>`;
+    if (rev) h += `<h4>🔄 거꾸로 나온 카드</h4><p>원래는 "${esc(c.up)}" 하는 기운인데, 지금은 뒤집혀서 "${esc(c.rev)}" 쪽으로 흘러요. 억지로 밀기보다 한 박자 쉬어 가면 흐름이 다시 바로 서요.</p>`;
+    else h += sec('✨ 지금 당신의 흐름', c.up);
+    const love = rev ? '' : sec('💞 마음과 연애', c.love, t => `마음 쪽에서는 이렇게 보여요. ${t}`);
+    const rel = sec('🤝 사람 관계', c.rel, t => `주변 사람들과의 기운은 이래요. ${t}`);
+    const money = rev ? '' : sec('💰 돈의 흐름', c.money, t => `돈 쪽으로는 ${t}`);
+    const work = rev ? '' : sec('💼 일과 진로', c.work);
+    h += LOVEK.includes(kind) ? love + rel + money : MONEYK.includes(kind) ? money + work + rel : love + money + rel;
+    h += sec('⏳ 언제쯤', c.timing, t => `이 기운이 움직이는 시기는 「${t}」예요. 그때 들어오는 연락이나 기회를 눈여겨보세요.`);
+    h += sec('⚠️ 조심할 것', c.caution, t => `${t} 이것만 피하면 흐름이 훨씬 부드러워져요.`);
+    h += `<div class="seol"><b>🐾 설이의 한마디</b><p>${esc(c.advice)} 카드가 보여 주는 건 '방향'이에요. 마지막 선택은 언제나 당신 몫이니, 마음이 가는 쪽으로 한 걸음만 가 보세요.</p></div></div>`;
+    return h;
+  };
   const LABEL = ['오늘', '어제', '그저께', '3일 전', '4일 전', '5일 전', '6일 전'];
   let sel = kst.getUTCHours() < 19 ? 1 : 0;
   if (q.get('d')) { const want = q.get('d'); for (let k = 0; k < 7; k++) { const [y, m, d] = dayAt(k); if (`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` === want) sel = k; } }
@@ -73,9 +101,11 @@ h1{font-family:"Gowun Batang",serif;font-size:28px;margin:18px 0 4px;text-shadow
       `<p class="ask">${sel === 0 ? '오늘' : LABEL[sel]} 릴스에서 고른 번호를 찾아보세요 👇</p>` +
       p.items.map(it => `<div class="card${it.n === pick ? ' me' : ''}" id="n${it.n}"><span class="no">${it.n}</span>
         <img src="/tarot/cards/${esc(it.card.id)}.webp" alt="${esc(it.card.name)}" class="${it.rev ? 'r' : ''}" loading="lazy">
-        <div><h3>${it.n}번 · ${esc(it.card.name)}${it.rev ? ' (역방향)' : ''}</h3><p class="en">#${it.n} ${esc(it.en)}</p><p>${esc(it.text.replace(/^[^·]*·\s*/, ''))}</p></div></div>`).join('');
+        <div><h3>${it.n}번 · ${esc(it.card.name)}${it.rev ? ' (역방향)' : ''}</h3><p class="en">#${it.n} ${esc(it.en)}</p>${it.n === pick || !pick ? '' : `<p>${esc(it.text.replace(/^[^·]*·\s*/, ''))}</p>`}</div>
+        <div class="body">${it.n === pick || !pick ? longRead(it, p.kind, p.title) : `<button class="fold" data-n="${it.n}">🔮 ${it.n}번 자세한 해설 보기</button><div hidden id="L${it.n}">${longRead(it, p.kind, p.title)}</div>`}</div></div>`).join('');
     if (pick) { const el = document.getElementById('n' + pick); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200); }
   };
+  document.getElementById('out').onclick = e => { const b = e.target.closest('.fold'); if (b) { document.getElementById('L' + b.dataset.n).hidden = false; b.remove(); } };
   days.onclick = e => { const b = e.target.closest('button'); if (b) { sel = Number(b.dataset.k); draw(); } };
   draw();
 })();
