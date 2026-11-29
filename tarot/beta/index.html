@@ -22,7 +22,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#03060f;color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow:hidden}
 #flash{position:fixed;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen}
-#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,4,14,.6)),repeating-linear-gradient(0deg,rgba(95,240,255,.035) 0 1px,transparent 1px 3px)}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,4,14,.6))}
 #holoTag{position:fixed;top:calc(10px + env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;font:600 11px Orbitron,sans-serif;letter-spacing:.22em;color:rgba(95,240,255,.85);pointer-events:none;z-index:2;text-shadow:0 0 8px rgba(95,240,255,.6)}#holoTag i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3dff9a;box-shadow:0 0 8px #3dff9a;margin-right:6px;animation:hb 2s infinite}@keyframes hb{50%{opacity:.3}}body:has(#start[hidden]) #holoTag{display:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .serif{font-family:"Gowun Batang",serif}
@@ -278,6 +278,11 @@ let S0=null,gT=4;
 H.glitch=(sec=.35)=>{const o=document.getElementById('glitchO');if(o){o.classList.remove('on');void o.offsetWidth;o.classList.add('on')}H.gUntil=(H.now||0)+sec};
 addEventListener('pointerdown',e=>{const r=document.createElement('i');r.className='tapr';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),650)},true);
 H.foils=[];
+H.frame=()=>{if(!H.frTex){H.frTex=cvs(512,800,(g,w,h)=>{const p=10,r=26;g.strokeStyle='rgba(95,240,255,.95)';g.lineWidth=5;g.shadowColor='#5ff0ff';g.shadowBlur=18;
+    g.beginPath();g.moveTo(p+r,p);g.lineTo(w-p-r,p);g.quadraticCurveTo(w-p,p,w-p,p+r);g.lineTo(w-p,h-p-r);g.quadraticCurveTo(w-p,h-p,w-p-r,h-p);g.lineTo(p+r,h-p);g.quadraticCurveTo(p,h-p,p,h-p-r);g.lineTo(p,p+r);g.quadraticCurveTo(p,p,p+r,p);g.stroke();
+    g.lineWidth=9;g.strokeStyle='#bff9ff';const L=70;[[p,p,1,1],[w-p,p,-1,1],[p,h-p,1,-1],[w-p,h-p,-1,-1]].forEach(([x,y,sx,sy])=>{g.beginPath();g.moveTo(x+sx*L,y);g.lineTo(x,y);g.lineTo(x,y+sy*L);g.stroke()});
+    g.shadowBlur=0;g.fillStyle='rgba(180,140,255,.9)';[[w/2,p],[w/2,h-p]].forEach(([x,y])=>{g.beginPath();g.moveTo(x-16,y);g.lineTo(x,y-8);g.lineTo(x+16,y);g.lineTo(x,y+8);g.closePath();g.fill()})})}
+  return new THREE.Mesh(new THREE.PlaneGeometry(.66,1.05),new THREE.MeshBasicMaterial({map:H.frTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}))};
 H.extra=sc=>{   // 셔플 소용돌이 + 양옆 기운 비
   const N=360,p=new Float32Array(N*3);H.vx=[];for(let k=0;k<N;k++){H.vx.push([Math.random()*6.28,.35+Math.random()*1.3,Math.random()*.9,1+Math.random()*2])}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
@@ -743,7 +748,7 @@ function resize(){const w=innerWidth,h=innerHeight;S.r.setSize(w,h,false);S.cam.
 // 시작할 때 멀리서 상담소로 천천히 다가가는 카메라
 S.intro=1;function placeCam(){const b=S.camBase;if(!b)return;const e=S.intro*S.intro*(3-2*S.intro);S.cam.position.set(b.p.x,b.p.y+e*2.2,b.p.z+e*5.5);S.cam.lookAt(b.t.x,b.t.y+e*1.4,b.t.z)}
 function initBloom(){if(!THREE.EffectComposer||!THREE.UnrealBloomPass)return;try{const c=new THREE.EffectComposer(S.r);c.setPixelRatio(Math.min(1.5,devicePixelRatio||1));c.addPass(new THREE.RenderPass(S.sc,S.cam));
-  S.bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.95,.55,.62);c.addPass(S.bloom);S.comp=c}catch(e){S.comp=null}}
+  S.bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.6,.45,.8);c.addPass(S.bloom);S.comp=c}catch(e){S.comp=null}}
 
 /* ============ 7. 설이 (교체 가능한 캐릭터 모듈) ============ */
 // 나중에 고퀄 3D 모델(glTF)로 바꿀 때: 같은 모양의 {root, head, eyes, pawR, pawL, update(t)} 를 돌려주면 됨.
@@ -819,12 +824,12 @@ function buildPhotoMaster(){
   const Hh=2.75,Ww=Hh*586/720,hc=.40,tint='#f3e9da';
   const root=new THREE.Group();root.position.set(0,-.04,-3.2);
   const halo=new THREE.Mesh(new THREE.CircleGeometry(1.35,48),new THREE.MeshBasicMaterial({color:'#5ff0ff',transparent:true,opacity:.2,depthWrite:false,blending:THREE.AdditiveBlending}));halo.position.set(0,Hh*.82,-.05);root.add(halo);
-  const bodyM=new THREE.Mesh(new THREE.PlaneGeometry(Ww,Hh,30,36),HOLO.mat(tb,1));bodyM.position.y=Hh/2;root.add(bodyM);
+  const bodyM=new THREE.Mesh(new THREE.PlaneGeometry(Ww,Hh,30,36),new THREE.MeshBasicMaterial({map:tb,transparent:true,alphaTest:.03,color:tint}));bodyM.position.y=Hh/2;root.add(bodyM);
   const pivot=new THREE.Group();pivot.position.set(0,Hh*(1-hc),.01);root.add(pivot);
-  const HC2=hc*294/288,headM=new THREE.Mesh(new THREE.PlaneGeometry(Ww,Hh*HC2,18,14),HOLO.mat(th,0));headM.position.y=Hh*HC2/2;pivot.add(headM);
+  const HC2=hc*294/288,headM=new THREE.Mesh(new THREE.PlaneGeometry(Ww,Hh*HC2,18,14),new THREE.MeshBasicMaterial({map:th,transparent:true,alphaTest:.03,color:tint}));headM.position.y=Hh*HC2/2;pivot.add(headM);
   const faces={base:th};Object.entries(SEOL_FACE).forEach(([k,u])=>{const tx=L.load(u);tx.encoding=THREE.sRGBEncoding;faces[k]=tx});
   const st={blink:2.5,gest:0,shuffle:0,tilt:0,talk:0,smile:0,surp:0};let cur='base';
-  const face=k=>{if(cur!==k&&faces[k]){headM.material.uniforms.map.value=faces[k];cur=k}};
+  const face=k=>{if(cur!==k&&faces[k]){headM.material.map=faces[k];headM.material.needsUpdate=true;cur=k}};
   function update(t,dt){
     // 표정: 눈 깜빡임(3~5초마다) · 말할 때 입 움직임 · 결과 때 웃음
     st.blink-=dt;if(st.blink<-.13)st.blink=2.8+rng()*2.5;if(st.smile>0)st.smile-=dt;if(st.surp>0)st.surp-=dt;
@@ -848,7 +853,7 @@ function buildPhotoMaster(){
   let orig=null;
   async function hanbok(k){if(!orig)orig={body:tb,base:faces.base,blink:faces.blink,talk:faces.talk,smile:faces.smile,surprise:faces.surprise};
     let set=orig;if(HANBOK[k]){if(!cache[k]){const [h,sa,li]=HANBOK[k],out={};for(const [n,t] of Object.entries(orig))if(t)out[n]=await recolor(t,h,sa,li);cache[k]=out}set=cache[k]}
-    vOK=k==='navy';if(!vOK)stopClip();bodyM.material.uniforms.map.value=set.body;['base','blink','talk','smile','surprise'].forEach(n=>{if(set[n])faces[n]=set[n]});cur=''}
+    vOK=k==='navy';if(!vOK)stopClip();bodyM.material.map=set.body;bodyM.material.needsUpdate=true;['base','blink','talk','smile','surprise'].forEach(n=>{if(set[n])faces[n]=set[n]});cur=''}
   // ---- 공짜 움직임: 귀(머리판 윗부분만 휘게) · 몸짓 · 버릇 · 감정 표시 ----
   const geo=headM.geometry,P0=Float32Array.from(geo.attributes.position.array),HH=Hh*HC2,TOP=HH/2,EB=TOP-HH*.33;
   const EAR=[{x:-Ww*.15,y:EB,a:0,t:0},{x:Ww*.13,y:EB,a:0,t:0}];   // 왼귀·오른귀 (밑동 기준점, 각도, 목표)
@@ -957,7 +962,7 @@ function makeCard(deckIdx){const g=new THREE.Group();
   const back=new THREE.Mesh(S.cardGeo,new THREE.MeshStandardMaterial({map:backTex(),roughness:.5,metalness:.2}));back.castShadow=true;
   const front=new THREE.Mesh(S.cardGeo,new THREE.MeshStandardMaterial({map:faceTex(deckIdx),roughness:.6}));front.rotation.y=Math.PI;front.position.z=-.002;
   const glow=new THREE.Mesh(new THREE.PlaneGeometry(.78,1.16),new THREE.MeshBasicMaterial({color:'#5ff0ff',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));glow.position.z=-.004;
-  const foil=HOLO.foil();foil.rotation.y=Math.PI;foil.position.z=-.003;g.add(glow,back,front,foil);g.userData={glow};S.sc.add(g);return g}
+  try{front.material.map.anisotropy=S.r.capabilities.getMaxAnisotropy();back.material.map.anisotropy=front.material.map.anisotropy}catch(e){}const fr=HOLO.frame();fr.rotation.y=Math.PI;fr.position.z=-.0025;g.add(glow,back,front,fr);g.userData={glow};S.sc.add(g);return g}
 let RIBBON=null;function ribbonTex(){if(RIBBON)return RIBBON;const cv=document.createElement('canvas');cv.width=256;cv.height=72;const g=cv.getContext('2d');g.fillStyle='rgba(150,40,50,.92)';roundRect(g,4,8,248,56,28);g.fill();g.strokeStyle='#f5d995';g.lineWidth=3;roundRect(g,4,8,248,56,28);g.stroke();g.fillStyle='#fff3d6';g.font='bold 34px "Gowun Batang",serif';g.textAlign='center';g.fillText('↻ 역방향',128,48);RIBBON=new THREE.CanvasTexture(cv);return RIBBON}
 function addRibbon(g){const m=new THREE.Mesh(new THREE.PlaneGeometry(.5,.14),new THREE.MeshBasicMaterial({map:ribbonTex(),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(g.position.x,g.position.y+.02,g.position.z+.6);S.sc.add(m);(S.ribbons=S.ribbons||[]).push(m)}
 // 메이저 카드: 카드마다 다른 연출 [색, 화면 번쩍 색, 입자 수, 퍼짐, 중력]
