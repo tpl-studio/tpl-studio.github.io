@@ -53,6 +53,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2a1f08}
 .chip small{display:block;font-size:12px;opacity:.75;line-height:1.2}
 .back{min-height:34px;padding:0 12px;font-size:13px;margin:0 0 8px}
+.pollb{background:linear-gradient(135deg,rgba(90,70,160,.3),rgba(30,60,110,.22))!important;border-color:rgba(170,150,255,.45)!important;animation:none!important}
+.bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bdg{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);opacity:.55}.bdg.on{opacity:1;border-color:rgba(226,184,102,.6);background:rgba(226,184,102,.1)}.bdg b{font-size:28px}.bdg span{font-size:13px;color:var(--cream)}.bdg small{font-size:10px;color:var(--soft)}
+.ntri{display:flex;justify-content:center;gap:6px;margin:3px 0}.ntri i{font-style:normal;width:26px;height:26px;line-height:26px;border-radius:50%;background:rgba(255,255,255,.07);font-size:14px}.ntri.nch i{background:rgba(226,184,102,.2);color:var(--gold2)}
+.pbar{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:8px;margin-top:8px;font-size:13px}.pbar div{height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#e2b866,#f5d995)}.pbar b{text-align:right}
+#fortIn .bf input{width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--cream);font:inherit}
 .evw{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}.evb{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid rgba(226,184,102,.55);background:linear-gradient(135deg,rgba(200,50,58,.28),rgba(30,90,60,.22));animation:evGlow 2.6s ease-in-out infinite}
 .evb b{grid-row:span 2;font-size:30px}.evb span{font-family:"Gowun Batang",serif;font-size:18px;color:var(--cream)}.evb em,.evd{font-style:normal;font-size:12px;color:#1a1206;background:var(--gold2);border-radius:10px;padding:1px 7px;margin-left:4px;vertical-align:3px}.evb small{font-size:12px;color:var(--soft)}
 .evb .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e85d6a;margin-left:5px;vertical-align:3px}.evn{font-size:13px;color:var(--soft);text-align:center;padding:6px;border:1px dashed var(--line);border-radius:12px}
@@ -221,6 +226,7 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 14px;border
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="fortune_cal.js"></script>
 <script src="fortune_event.js"></script>
+<script src="fortune_more.js"></script>
 <script src="fortune_dream.js"></script>
 <script src="fortune.js"></script>
 <script>
@@ -399,13 +405,14 @@ const MODES=[
  {id:'three',n:'쓰리 카드',d:'과거 · 현재 · 미래',count:3,pos:['과거','현재','미래']},
  {id:'five',n:'파이브 카드',d:'상황 · 장애물 · 조언 · 주변 · 결과',count:5,pos:['현재 상황','장애물','조언','주변 상황','결과']},
  {id:'celtic',n:'켈틱 크로스',d:'열 장 종합 상담',count:10,pos:['현재','가로막는 것','바탕','지나간 일','바라는 것','가까운 미래','나 자신','주변 환경','희망과 두려움','최종 결과']},
+ {id:'past',n:'🌀 전생 타로',d:'전생의 나 · 인연 · 이번 생의 숙제',count:3,cat:'all',pos:['전생의 나','전생의 인연','이번 생의 숙제']},
  {id:'free',n:'자유 선택',d:'끌리는 만큼 1~5장',count:5,free:true,pos:['첫 번째','두 번째','세 번째','네 번째','다섯 번째']}];
 const EVM=window.SEOLEV?SEOLEV.modes():[];MODES.unshift(...EVM);
 const MODE=id=>MODES.find(m=>m.id===id);
 const QSUG={love:['그 사람도 나를 좋아할까요?','이번 달에 새 인연이 생길까요?','지금 고백해도 될까요?'],again:['그 사람이 다시 연락할까요?','재회할 수 있을까요?','먼저 연락해도 될까요?'],heart:['그 사람은 지금 나를 어떻게 생각할까요?','왜 연락이 뜸해졌을까요?','그 사람 마음에 내가 있을까요?'],
  money:['이번 달 돈 흐름은 어떨까요?','부수입을 시작해도 될까요?','저축을 늘릴 수 있을까요?'],work:['이직해도 될까요?','이번 면접 잘 될까요?','지금 회사에서 인정받을 수 있을까요?'],biz:['새 사업을 시작해도 될까요?','이번 계획은 잘 될까요?','동업해도 될까요?'],
  rel:['그 친구와 화해할 수 있을까요?','새 모임에 잘 어울릴 수 있을까요?','가족과 사이가 좋아질까요?'],today:['오늘 나에게 필요한 말은?','오늘 조심할 건 뭘까요?'],choice:['이직할까, 남을까?','고백할까, 기다릴까?','이 사람일까, 저 사람일까?'],yesno:['연락해도 될까요?','이번엔 잘 될까요?','그 사람도 나를 좋아할까요?'],week:['이번 주 조심할 날은?','이번 주 좋은 일이 생길까요?'],future:['3개월 뒤 나는 어떤 모습일까요?','올해 남은 운은 어떨까요?'],all:['요즘 내 운의 흐름은?','지금 가장 신경 써야 할 건?']};
-EVM.forEach(m=>{if(m.q)QSUG[m.id]=m.q});
+EVM.forEach(m=>{if(m.q)QSUG[m.id]=m.q});QSUG.past=['나는 전생에 어떤 사람이었을까?','그 사람과 전생에도 인연이었을까?','이번 생에 꼭 해야 할 일은?'];
 const CATS=[['love','연애운','love'],['again','재회운','love'],['heart','상대방의 마음','love'],['money','금전운','money'],['work','직장운','work'],['biz','사업운','money'],['rel','인간관계','rel'],['today','오늘의 운세','gen'],['future','미래운','gen'],['all','종합운세','gen']];
 
 /* ============ 3. 추첨 엔진 (중복 없음 · 방향은 확률) ============ */
@@ -419,7 +426,7 @@ const josa=(w,a,b)=>{const ch=w[w.length-1];if(/[0-9]/.test(ch))return w+('13678
 const MONTH=/^(\d+)월$/,PAST=/과거|지나간|바탕/,NOW=/현재|나 자신|오늘의 메시지|첫 번째|두 번째|세 번째|네 번째|다섯 번째|지금 나의/,FUT=/미래|결과|가까운|가능성|설이의 답|그 사람의 행동/,BLOCK=/장애물|가로막/;
 function posText(pos,c,rev,cat){
   const f=CATS.find(x=>x[0]===cat)[2],topic=f==='gen'?'':c[f],core=rev?c.rev:c.up,nm=josa(c.name,'이','가');
-  const ld=window.SEOLEV&&SEOLEV.LEAD[pos];if(ld)return `${ld} ${core}${!rev&&topic?' '+topic:''}`;
+  const ld=window.SEOLEV&&SEOLEV.LEAD[pos];if(ld)return typeof ld==='function'?ld(c,rev,core,topic):`${ld} ${core}${!rev&&topic?' '+topic:''}`;
   if(/^(월~수|목~금|주말)$/.test(pos))return `${pos}에는 ${rev?c.rev:c.up}${!rev&&topic?' '+topic:''}`;
   if(pos==='설이의 답'){const y=rev?-1:c.yes;return `설이의 답은… ${y>=1?'예스 쪽이에요!':y===0?'반반이에요.':'아직은 노 쪽이에요.'} ${core}`}
   if(pos==='그 사람의 생각')return `그 사람 머릿속엔요… ${core} ${rev?'생각이 많아서 쉽게 움직이지 못해요.':c.cold.replace(/\?$/,'')+'… 이런 생각이 스쳐 가요.'}`;
@@ -1006,7 +1013,7 @@ function showResult(){
    <div class="blk"><b>설이의 조언</b><p>${esc(R.advice)}</p></div>
    <div class="last"><b class="serif">설이의 마지막 한마디</b><br>${esc(R.lastWord)}</div>
    <div class="ai" id="aiBox" hidden><b class="serif" style="color:var(--gold2)">설이의 자세한 상담 (AI)</b><p id="aiText" class="wait">설이가 카드를 다시 들여다보는 중…</p></div>
-   <div class="row wrap2"><button class="line" id="aiBtn" hidden>설이에게 자세히 묻기</button><button class="line" id="voiceBtn" hidden>설이 목소리로 듣기</button><button class="line" id="imgBtn" hidden>결과 이미지 저장</button></div>
+   <div class="row wrap2"><button class="line" id="aiBtn" hidden>설이에게 자세히 묻기</button><button class="line" id="voiceBtn" hidden>설이 목소리로 듣기</button><button class="line" id="imgBtn" hidden>결과 이미지 저장</button><button class="line" id="vidBtn" hidden>🎬 스토리 영상</button></div>
    <div class="row"><button class="line" data-hub>점집 메뉴</button></div><div class="row"><button class="gold" id="againBtn">다시 타로 보기</button><button class="line" id="copyBtn">결과 복사</button></div>
    <div class="row"><button class="gold" id="shareBtn" hidden>📤 친구에게 공유 · 스토리 올리기</button></div>
    <p class="fine">재미와 자기 성찰을 위한 타로예요. 미래를 확정하지 않으며, 건강·돈·법 문제는 전문가와 상의하세요.<br><a href="terms.html" style="color:var(--soft)">이용약관</a> · <a href="privacy.html" style="color:var(--soft)">개인정보 처리방침</a> · <a href="refund.html" style="color:var(--soft)">환불 규정</a></p>`;
@@ -1015,6 +1022,7 @@ function showResult(){
   const rec={at:Date.now(),fb:null,pred:R.pred?R.pred.verdict[1]:'',mode:ST.mode.n,cat,q:ST.q,cards:R.items.map(x=>x.name+(x.rev?'(역)':'')),sum:R.summary,advice:R.advice};
   try{const h=JSON.parse(localStorage.getItem('seoltarot')||'[]');h.unshift(rec);localStorage.setItem('seoltarot',JSON.stringify(h.slice(0,30)))}catch(e){}
   try{ST.mode.ev&&window.EV&&EV.done(ST.mode.id)}catch(e){}
+  try{G.readN=(G.readN||0)+1;const hr=new Date().getHours();if(hr>=2&&hr<4)G.owl=1;saveG();window.MORE&&MORE.check()}catch(e){}
   wireExtras(R,cat);
   if(!window.claude&&navigator.share){const b=$('#shareBtn');b.hidden=false;b.onclick=async()=>{const url='https://tpl-studio.github.io/tarot/';
     const text=`🔮 설이 도사가 그러는데… ${R.pred?R.pred.verdict[1]:R.items[0].name+' 카드'}래요! 나도 봐볼래?`;
@@ -1057,7 +1065,7 @@ ${cards}${R.pred?`\n추첨 결과로 계산된 예감(바꾸지 말고 그대로
       t.speak(ai&&$('#aiText').className!=='wait'?ai:`${R.summary} ${R.advice} ${R.lastWord}`,{voice:'rounded',rate:.95}).catch(e=>{if(e&&e.code==='not_granted')b.hidden=true})}});
   cap('downloads').then(dl=>{if(ST.R!==R)return;
     if(!dl){if(window.claude)return;const b=$('#imgBtn');b.hidden=false;// 일반 웹(홈페이지)에서는 바로 내려받기
-      b.onclick=async()=>{saveBlob(await resultImage(unName(R,ST.who),cat),'seol-tarot.png')};return}const b=$('#imgBtn');b.hidden=false;
+      b.onclick=async()=>{saveBlob(await resultImage(unName(R,ST.who),cat),'seol-tarot.png')};if(window.MORE){const v=$('#vidBtn');v.hidden=false;v.onclick=async()=>MORE.clip(await resultImage(unName(R,ST.who),cat),'seol-tarot')}return}const b=$('#imgBtn');b.hidden=false;
     b.onclick=async()=>{b.disabled=true;try{const blob=await resultImage(R,cat);const res=await dl.save({filename:'seol-tarot.png',data:blob});b.textContent=res.status==='saved'?'저장했어요':'보냈어요'}
       catch(e){b.textContent=e&&e.code==='declined'?'결과 이미지 저장':'저장할 수 없어요';if(e&&['unavailable','host_unavailable','not_granted'].includes(e.code))b.hidden=true}b.disabled=false}});
 }
@@ -1109,7 +1117,7 @@ function collect(ids){let fresh=[];ids.forEach(id=>{const c=G.cards[id];if(c)c.n
     const nm=DECK.find(c=>c.id===fresh[0]).name;toast(`📖 새 카드 「${nm}」${fresh.length>1?` 외 ${fresh.length-1}장`:''} · 도감 ${dexN()}/78`);[10,20,39,78].forEach(m=>{if(before<m&&dexN()>=m)setTimeout(()=>toast(`🎁 도감 ${m}장 달성! 꾸미기가 열렸어요`),5600)})}
   saveG();paintMenus()}
 function paintMenus(){const dot=dexN()>0&&!G.seenDex?'<span class="dot"></span>':'';const charm=G.charmDay!==today()?'<span class="dot"></span>':'';
-  const html=`<button data-o="dex"><b>📖</b>도감${dot}</button><button data-o="play"><b>🐶</b>설이랑 놀기</button><button data-o="charm"><b>🧧</b>오늘의 부적${charm}</button><button data-o="deco"><b>🎨</b>꾸미기</button>`;
+  const html=`<button data-o="dex"><b>📖</b>도감${dot}</button><button data-o="play"><b>🐶</b>설이랑 놀기</button><button data-o="charm"><b>🧧</b>오늘의 부적${charm}</button><button data-o="deco"><b>🎨</b>꾸미기</button><button data-mo="badge"><b>🏅</b>배지${window.MORE&&MORE.badgeDot()?'<span class="dot"></span>':''}</button>`;
   ['#menuStart','#menuSetup','#menuHub'].forEach(id=>{const el=$(id);if(el)el.innerHTML=html})}
 let retSetup=false;
 function openPanel(id){retSetup=$('#setup').classList.contains('on');['#setup','#result','#history','#dex','#play','#deco','#charm','#hub','#fortune'].forEach(x=>show(x,false));
@@ -1134,7 +1142,7 @@ function paintDex(){G.seenDex=1;saveG();paintMenus();const tabs=[['M','메이저
 $('#cvClose').onclick=()=>{$('#cardView').hidden=true};
 // 설이랑 놀기
 function hearts(){const lv=affLv(),p=(G.aff%25)/25;return '♥'.repeat(Math.min(5,lv))+'♡'.repeat(Math.max(0,5-Math.min(5,lv)))+` <span class="kw">Lv.${lv} · 다음 레벨까지 ${Math.round((1-p)*100)}%</span>`}
-function paintPlay(){$('#playIn').innerHTML=`<h2>🐶 설이랑 놀기</h2><div class="hearts">${hearts()}</div><div class="bar2"><i style="width:${(G.aff%25)/25*100}%"></i></div>
+function paintPlay(){$('#playIn').innerHTML=`<h2>🐶 설이랑 놀기</h2><div class="hearts">${hearts()}</div>${window.MORE?`<p class="kw" style="text-align:center">🏷️ 「${MORE.title(affLv())}」</p>`:''}<div class="bar2"><i style="width:${(G.aff%25)/25*100}%"></i></div>
    <p>${esc(LV_LINES[Math.min(LV_LINES.length-1,affLv()-1)])}</p>
    <p class="kw">설이를 화면에서 <b>직접 쓰다듬어</b> 보세요(하루 10번까지 친밀도 +1). 간식은 친밀도 +5예요.</p>
    <div class="row"><button class="gold" id="feedBtn">🦴 간식 주기 (${G.treats}개)</button></div>
@@ -1143,7 +1151,7 @@ function paintPlay(){$('#playIn').innerHTML=`<h2>🐶 설이랑 놀기</h2><div 
    <div class="row"><button class="line" data-x="play">닫기</button></div>`;
   $('#actBtns').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const n=b.dataset.act;S.master.act(n);if(n==='dance'){say('설이 춤 보여 드릴게요! 멍멍!',3);[0,.5,1,1.5,2,2.5,3,3.5].forEach((d,i)=>setTimeout(()=>chime(PENTA[i%5],.4,.05),d*1000))}else if(n==='greet')say('안녕하세요, 설이 도사예요. 멍.',3);else if(n==='surprise')bark()};
   $('#feedBtn').onclick=e=>{if(G.treats<1){toast('간식이 없어요. 오늘의 카드로 출석하면 받아요!');return}G.treats--;feed(e.target)}}
-function addAff(n){const lv=affLv();G.aff+=n;saveG();if(affLv()>lv){setTimeout(()=>{toast(`💕 친밀도 Lv.${affLv()}! ${affLv()===2?'초록 한복':affLv()===3?'벚꽃 상담소':'새 대사'}이(가) 열렸어요`);say(LV_LINES[Math.min(LV_LINES.length-1,affLv()-1)],4)},900)}}
+function addAff(n){const lv=affLv();G.aff+=n;saveG();try{window.MORE&&MORE.check()}catch(e){}if(affLv()>lv){setTimeout(()=>{toast(`💕 친밀도 Lv.${affLv()}! ${affLv()===2?'초록 한복':affLv()===3?'벚꽃 상담소':'새 대사'}이(가) 열렸어요`);say(LV_LINES[Math.min(LV_LINES.length-1,affLv()-1)],4)},900)}}
 function heartBurst(){const p=new THREE.Vector3();S.master.head.getWorldPosition(p);p.y+=.4;burst(p,'#ff8fb0',30,1.6,1)}
 function bark(){const c=audio();if(!c)return;const t=c.currentTime;[0,.16].forEach(o=>{const os=c.createOscillator(),g=c.createGain();os.type='triangle';os.frequency.setValueAtTime(620,t+o);os.frequency.exponentialRampToValueAtTime(330,t+o+.12);g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(.18,t+o+.01);g.gain.exponentialRampToValueAtTime(.001,t+o+.14);os.connect(g);g.connect(SND.m);os.start(t+o);os.stop(t+o+.16)})}
 function petSeol(){S.master.pet&&S.master.pet();heartBurst();bark();try{navigator.vibrate&&navigator.vibrate([10,30,10])}catch(e){}
@@ -1156,9 +1164,9 @@ function feed(btn){const el=$('#bone'),r=btn.getBoundingClientRect(),p=new THREE
 // 꾸미기
 function applyDeco(){S.master.hanbok&&S.master.hanbok(G.hanbok);setTheme(G.theme==='night'&&window.SEOLEV&&SEOLEV.theme()||G.theme)}
 function paintDeco(){const row=(list,cur,kind)=>`<div class="opt">${list.map(u=>`<button class="sw2" data-${kind}="${u.k}" aria-pressed="${u.k===cur}" ${u.ok()?'':'disabled'}><i style="background:${u.c}"></i>${u.ok()?'':'🔒 '}${u.n}${u.ok()?'':`<small>${u.why}</small>`}</button>`).join('')}</div>`;
-  $('#decoIn').innerHTML=`<h2>🎨 꾸미기</h2><div class="lab">설이 한복 색</div>${row(UNLOCK.hanbok,G.hanbok,'h')}<div class="lab">상담소 분위기</div>${row(UNLOCK.theme,G.theme,'t')}
+  $('#decoIn').innerHTML=`<h2>🎨 꾸미기</h2><div class="lab">설이 한복 색</div>${row(UNLOCK.hanbok,G.hanbok,'h')}<div class="lab">상담소 분위기</div>${row(UNLOCK.theme,G.theme,'t')}${window.MORE?MORE.decoHtml():''}
    <p class="kw">도감을 모으고, 설이와 친해지고, 출석하면 하나씩 열려요.</p><div class="row"><button class="gold" data-x="deco">닫기</button></div>`;
-  $('#decoIn').onclick=e=>{const h=e.target.closest('[data-h]'),t=e.target.closest('[data-t]');if(h&&!h.disabled){G.hanbok=h.dataset.h;saveG();S.master.hanbok(G.hanbok);S.master.st.smile=1.5;paintDeco()}
+  $('#decoIn').onclick=e=>{if(window.MORE&&MORE.decoClick(e)){paintDeco();return}const h=e.target.closest('[data-h]'),t=e.target.closest('[data-t]');if(h&&!h.disabled){G.hanbok=h.dataset.h;saveG();S.master.hanbok(G.hanbok);S.master.st.smile=1.5;paintDeco()}
     if(t&&!t.disabled){G.theme=t.dataset.t;saveG();setTheme(G.theme);paintDeco()}}}
 // 상담소 분위기(입자·빛)
 function setTheme(k){if(!S.wx){const N=160,pos=new Float32Array(N*3);for(let i=0;i<N;i++){pos[i*3]=(rng()-.5)*10;pos[i*3+1]=rng()*7;pos[i*3+2]=(rng()-.5)*7-1}
@@ -1256,6 +1264,8 @@ if(!window.claude&&'serviceWorker' in navigator&&/github\.io$|seoltarot/.test(lo
 const FORT=window.FORT=typeof initFortune==='function'?initFortune({$,esc,say,toast,G,saveG,today,show,openSetup,paintMenus,loadImg,drawBust,SEOL_BUST,saveBlob,cap,wrapText,ST,AI_URL,act:n=>{try{S.master&&S.master.act&&S.master.act(n)}catch(e){}}}):null;
 function startEv(id,q){const m=MODE(id);if(!m)return;show('#fortune',false);show('#hub',false);ST.mode=m;if(m.cat)ST.cat=m.cat;else if(['heart','again'].includes(ST.cat))ST.cat='all';openSetup();$('#qin').value=q||'';if(q)say('질문을 마음에 품고 카드를 섞어 볼까요?',3)}
 const EV=window.EV=window.SEOLEV?SEOLEV.init({$,esc,say,toast,G,saveG,show,loadImg,drawBust,SEOL_BUST,saveBlob,wrapText,startEv,openPanel,openHub:()=>FORT&&FORT.openHub(),act:n=>{try{S.master&&S.master.act&&S.master.act(n)}catch(e){}}}):null;
+const MORE=window.MORE=window.SEOLMORE?SEOLMORE.init({$,esc,say,toast,G,saveG,show,loadImg,drawBust,SEOL_BUST,saveBlob,wrapText,DECK,AI_URL,CRISIS,INAPP,openOutside,startEv,paintMenus,master:()=>S.master,streak:()=>streakOf(stamps()),prof:()=>{try{return JSON.parse(localStorage.getItem('seol_prof')||'null')}catch(e){return null}},act:n=>{try{S.master&&S.master.act&&S.master.act(n)}catch(e){}}}):null;
+if(MORE){LV_LINES.push(...MORE.LV_MORE);paintMenus();setTimeout(()=>MORE.check(),3000)}
 }
 </script>
 </body>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tpl-studio.github.io/tarot/sitemap.xml
