@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050a1a">
+<title>오늘의 해설 · 설이네 점집</title>
+<meta name="description" content="설이네 점집 매일 릴스 카드 1~4번 해설 — 타로·사주·꿈해몽 전부 무료">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&family=Orbitron:wght@600&display=swap" rel="stylesheet">
+<style>
+/* 미래 점집 세계관(게임·홈페이지와 같은 색) — 매일 릴스 번호별 해설 */
+:root{--cy:#5ff0ff;--vi:#9b7bff;--gd:#e2b866;--ink:#e8f4ff;--soft:#9fb4cf;--panel:rgba(6,16,36,.86)}
+*{box-sizing:border-box}
+html,body{margin:0;background:#02040c;color:var(--ink);font:16px/1.65 "Gowun Dodum",system-ui,sans-serif}
+body{background:radial-gradient(90% 50% at 30% 10%,rgba(70,40,160,.35),transparent 70%),radial-gradient(80% 50% at 80% 40%,rgba(20,120,170,.25),transparent 70%),#02040c;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:22px 16px 60px}
+.top{display:flex;justify-content:space-between;font:600 11px Orbitron,sans-serif;letter-spacing:.22em;color:var(--cy);opacity:.9}
+.top i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3dff9a;box-shadow:0 0 8px #3dff9a;margin-right:6px}
+h1{font-family:"Gowun Batang",serif;font-size:28px;margin:18px 0 4px;text-shadow:0 0 18px rgba(95,240,255,.5)}
+.sub{color:var(--soft);margin:0 0 16px;font-size:14px}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.days button{flex:none;border:1px solid rgba(95,240,255,.35);background:rgba(95,240,255,.06);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}
+.days button[aria-pressed=true]{background:linear-gradient(120deg,#5ff0ff,#9b7bff);color:#04101f;border-color:transparent;font-weight:700}
+.topic{border:1px solid rgba(95,240,255,.5);border-radius:8px;background:var(--panel);padding:16px;margin-bottom:16px;box-shadow:0 0 24px rgba(95,240,255,.15)}
+.topic b{display:block;font-size:21px;line-height:1.4}.topic b em{font-style:normal;color:#ff5fa0}
+.topic small{display:block;color:var(--cy);margin-top:4px}
+.ask{color:var(--soft);font-size:14px;margin:0 0 10px}
+.card{display:grid;grid-template-columns:86px 1fr;gap:14px;align-items:start;border:1px solid rgba(95,240,255,.25);border-radius:8px;background:var(--panel);padding:14px;margin-bottom:12px;position:relative;transition:box-shadow .3s}
+.card.me{border-color:var(--cy);box-shadow:0 0 0 2px rgba(95,240,255,.5),0 0 30px rgba(95,240,255,.35)}
+.card img{width:86px;aspect-ratio:576/928;border-radius:6px;object-fit:cover;border:1px solid rgba(95,240,255,.5);box-shadow:0 0 12px rgba(95,240,255,.3)}
+.card img.r{transform:rotate(180deg)}
+.no{position:absolute;left:-10px;top:-10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 18px Orbitron,sans-serif;background:#04101f;border:2px solid var(--cy);box-shadow:0 0 12px rgba(95,240,255,.6)}
+.card h3{margin:0 0 4px;font-size:17px}.card .en{color:var(--cy);font-size:12px;margin:0 0 6px;letter-spacing:.02em}
+.card p{margin:0;font-size:15px}
+.more{display:block;text-align:center;margin:20px 0 8px;padding:15px;border-radius:10px;text-decoration:none;font-weight:700;color:#04101f;background:linear-gradient(120deg,#5ff0ff,#7d8bff 60%,#b48cff);box-shadow:0 0 22px rgba(95,240,255,.45)}
+.foot{color:var(--soft);font-size:12px;text-align:center;margin-top:14px}
+.empty{color:var(--soft);text-align:center;padding:30px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span><i></i>S.E.O.L ONLINE</span><span>설이네 점집</span></div>
+  <h1>🔮 오늘의 해설</h1>
+  <p class="sub">릴스에서 고른 번호의 해설을 확인하세요 · Your reading by number</p>
+  <div class="days" id="days"></div>
+  <div id="out"><p class="empty">해설을 불러오는 중…</p></div>
+  <a class="more" href="/tarot/?v=today">🐾 타로·사주·꿈해몽 전부 무료로 보기</a>
+  <p class="foot">재미로 보는 타로예요 · For fun only<br>© SEOL &amp; Co. · 설이네 점집</p>
+</div>
+<script src="plan.js"></script>
+<script>
+(async () => {
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // 한국 날짜(릴스는 매일 19시 무렵 올라옴 → 19시 전에는 어제 릴스를 먼저)
+  const kst = new Date(Date.now() + 9 * 3600e3);
+  const dayAt = k => { const t = new Date(Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate()) - k * 86400e3); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; };
+  const q = new URLSearchParams(location.search);
+  const pick = Number((location.hash.match(/\d/) || [q.get('n')])[0]) || 0;
+  let D;
+  try { D = await (await fetch('data.json', { cache: 'no-store' })).json(); } catch (e) { document.getElementById('out').innerHTML = '<p class="empty">잠시 후 다시 열어 주세요 🙏</p>'; return; }
+  const LABEL = ['오늘', '어제', '그저께', '3일 전', '4일 전', '5일 전', '6일 전'];
+  let sel = kst.getUTCHours() < 19 ? 1 : 0;
+  if (q.get('d')) { const want = q.get('d'); for (let k = 0; k < 7; k++) { const [y, m, d] = dayAt(k); if (`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` === want) sel = k; } }
+  const days = document.getElementById('days');
+  const draw = () => {
+    days.innerHTML = LABEL.map((l, k) => { const [, m, d] = dayAt(k); return `<button data-k="${k}" aria-pressed="${k === sel}">${l} ${m}/${d}</button>`; }).join('');
+    const [y, m, d] = dayAt(sel);
+    const p = SeolToday.plan(D, y, m, d);
+    const title = esc(p.pre) + `<em>${esc(p.key)}</em>` + esc(p.post);
+    document.getElementById('out').innerHTML =
+      `<div class="topic"><b>${title}</b>${p.en ? `<small>${esc(p.en)}</small>` : ''}</div>` +
+      `<p class="ask">${sel === 0 ? '오늘' : LABEL[sel]} 릴스에서 고른 번호를 찾아보세요 👇</p>` +
+      p.items.map(it => `<div class="card${it.n === pick ? ' me' : ''}" id="n${it.n}"><span class="no">${it.n}</span>
+        <img src="/tarot/cards/${esc(it.card.id)}.webp" alt="${esc(it.card.name)}" class="${it.rev ? 'r' : ''}" loading="lazy">
+        <div><h3>${it.n}번 · ${esc(it.card.name)}${it.rev ? ' (역방향)' : ''}</h3><p class="en">#${it.n} ${esc(it.en)}</p><p>${esc(it.text.replace(/^[^·]*·\s*/, ''))}</p></div></div>`).join('');
+    if (pick) { const el = document.getElementById('n' + pick); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200); }
+  };
+  days.onclick = e => { const b = e.target.closest('button'); if (b) { sel = Number(b.dataset.k); draw(); } };
+  draw();
+})();
+</script>
+</body>
+</html>
