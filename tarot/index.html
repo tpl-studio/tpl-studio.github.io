@@ -669,9 +669,9 @@ function buildPhotoMaster(){
   const Hh=2.75,Ww=Hh*586/720,hc=.40,tint='#f3e9da';
   const root=new THREE.Group();root.position.set(0,-.04,-3.2);
   const halo=new THREE.Mesh(new THREE.CircleGeometry(1.25,48),new THREE.MeshBasicMaterial({color:'#e2b866',transparent:true,opacity:.14,depthWrite:false}));halo.position.set(0,Hh*.82,-.05);root.add(halo);
-  const bodyM=new THREE.Mesh(new THREE.PlaneGeometry(Ww,Hh),new THREE.MeshBasicMaterial({map:tb,transparent:true,alphaTest:.03,color:tint}));bodyM.position.y=Hh/2;root.add(bodyM);
+  const bodyM=new THREE.Mesh(new THREE.PlaneGeometry(Ww,Hh,30,36),new THREE.MeshBasicMaterial({map:tb,transparent:true,alphaTest:.03,color:tint}));bodyM.position.y=Hh/2;root.add(bodyM);
   const pivot=new THREE.Group();pivot.position.set(0,Hh*(1-hc),.01);root.add(pivot);
-  const HC2=hc*294/288,headM=new THREE.Mesh(new THREE.PlaneGeometry(Ww,Hh*HC2),new THREE.MeshBasicMaterial({map:th,transparent:true,alphaTest:.03,color:tint}));headM.position.y=Hh*HC2/2;pivot.add(headM);
+  const HC2=hc*294/288,headM=new THREE.Mesh(new THREE.PlaneGeometry(Ww,Hh*HC2,18,14),new THREE.MeshBasicMaterial({map:th,transparent:true,alphaTest:.03,color:tint}));headM.position.y=Hh*HC2/2;pivot.add(headM);
   const faces={base:th};Object.entries(SEOL_FACE).forEach(([k,u])=>{const tx=L.load(u);tx.encoding=THREE.sRGBEncoding;faces[k]=tx});
   const st={blink:2.5,gest:0,shuffle:0,tilt:0,talk:0,smile:0,surp:0};let cur='base';
   const face=k=>{if(cur!==k&&faces[k]){headM.material.map=faces[k];headM.material.needsUpdate=true;cur=k}};
@@ -699,9 +699,76 @@ function buildPhotoMaster(){
   async function hanbok(k){if(!orig)orig={body:tb,base:faces.base,blink:faces.blink,talk:faces.talk,smile:faces.smile,surprise:faces.surprise};
     let set=orig;if(HANBOK[k]){if(!cache[k]){const [h,sa,li]=HANBOK[k],out={};for(const [n,t] of Object.entries(orig))if(t)out[n]=await recolor(t,h,sa,li);cache[k]=out}set=cache[k]}
     bodyM.material.map=set.body;bodyM.material.needsUpdate=true;['base','blink','talk','smile','surprise'].forEach(n=>{if(set[n])faces[n]=set[n]});cur=''}
-  let hop=0;function pet(){st.smile=1.8;hop=1;st.tilt=0}
-  const _up=update;function update2(t,dt){_up(t,dt);if(hop>0){hop=Math.max(0,hop-dt*2.4);root.position.y=-.04+Math.sin((1-hop)*Math.PI)*.18}}
-  return {root,st,update:update2,meshes:[bodyM,headM],head:headM,hanbok,pet};
+  // ---- 공짜 움직임: 귀(머리판 윗부분만 휘게) · 몸짓 · 버릇 · 감정 표시 ----
+  const geo=headM.geometry,P0=Float32Array.from(geo.attributes.position.array),HH=Hh*HC2,TOP=HH/2,EB=TOP-HH*.33;
+  const EAR=[{x:-Ww*.15,y:EB,a:0,t:0},{x:Ww*.13,y:EB,a:0,t:0}];   // 왼귀·오른귀 (밑동 기준점, 각도, 목표)
+  function warpEars(){const a=geo.attributes.position.array;let ch=false;
+    for(let i=0;i<a.length;i+=3){const x=P0[i],y=P0[i+1];if(y<=EB){if(a[i]!==x||a[i+1]!==y){a[i]=x;a[i+1]=y;ch=true}continue}
+      const e=x<0?EAR[0]:EAR[1],w=Math.min(1,(y-EB)/(TOP-EB)),cx=Math.min(1,Math.max(0,(Math.abs(x)-Ww*.03)/(Ww*.07))),k=w*w*(3-2*w)*cx*cx*(3-2*cx),ang=e.a*k,c=Math.cos(ang),s2=Math.sin(ang),dx=x-e.x,dy=y-e.y;
+      const nx=e.x+dx*c-dy*s2,ny=e.y+dx*s2+dy*c;if(a[i]!==nx||a[i+1]!==ny){a[i]=nx;a[i+1]=ny;ch=true}}
+    if(ch)geo.attributes.position.needsUpdate=true}
+  const ears=(l,r)=>{EAR[0].t=l;EAR[1].t=r};
+  const bg=bodyM.geometry,B0=Float32Array.from(bg.attributes.position.array),IX=x=>(x/586-.5)*Ww,IY=y=>(.5-y/720)*Hh;
+  const TP={x:IX(508),y:IY(604)},TX0=IX(500),TX1=IX(586),TYc=IY(604),TYr=Hh*45/720;
+  const tail={a:0,amp:.07,hz:1.3,boost:0};
+  function warpTail(t,dt){if(tail.boost>0)tail.boost-=dt;const amp=tail.boost>0?.26:tail.amp,hz=tail.boost>0?5.5:tail.hz;tail.a+=(Math.sin(t*Math.PI*2*hz)*amp-tail.a)*Math.min(1,dt*20);
+    const a=bg.attributes.position.array;
+    for(let i=0;i<a.length;i+=3){const x=B0[i],y=B0[i+1];if(x<TX0||Math.abs(y-TYc)>TYr*1.6){continue}
+      const wx=Math.min(1,(x-TX0)/(TX1-TX0)),wy=1-Math.min(1,Math.max(0,(Math.abs(y-TYc)-TYr)/(TYr*.6))),k=wx*wx*wy,ang=tail.a*k,c=Math.cos(ang),s2=Math.sin(ang),dx=x-TP.x,dy=y-TP.y;
+      a[i]=TP.x+dx*c-dy*s2;a[i+1]=TP.y+dx*s2+dy*c}
+    bg.attributes.position.needsUpdate=true}          // 양수=왼귀 바깥으로 눕기, 음수 오른귀 바깥으로
+  // 감정 표시(머리 위에 떠오르는 작은 그림)
+  const emo=[];const emoTex={};
+  function emoteTex(ch){if(emoTex[ch])return emoTex[ch];const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+    g.font='96px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,64,70);
+    const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return emoTex[ch]=t}
+  function emote(ch,n=1,spread=.5){for(let i=0;i<n;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:emoteTex(ch),transparent:true,depthWrite:false}));
+      sp.scale.set(.34,.34,1);const x=(n>1?(i/(n-1)-.5)*spread*2:.42)+(Math.random()-.5)*.08;sp.position.set(x,Hh*1.0,.2);root.add(sp);emo.push({sp,age:-i*.12,x})}}
+  // 몸짓 대본: 이름 → 길이(초)·매 순간 움직임
+  const ACT={
+    nod:{d:1.1,f:(p,o)=>{o.ry=-Math.abs(Math.sin(p*Math.PI*2))*.07;o.rx=0}},
+    shake:{d:1.0,f:(p,o)=>{o.rz=Math.sin(p*Math.PI*6)*.08*(1-p)}},
+    bow:{d:1.4,f:(p,o)=>{o.ry=-Math.sin(p*Math.PI)*.12;o.sy=1-Math.sin(p*Math.PI)*.03}},
+    sniff:{d:1.0,f:(p,o)=>{o.ry=-Math.abs(Math.sin(p*Math.PI*6))*.025}},
+    lookL:{d:1.6,f:(p,o)=>{o.rz=Math.sin(p*Math.PI)*.12;o.hx=-Math.sin(p*Math.PI)*.04}},
+    lookR:{d:1.6,f:(p,o)=>{o.rz=-Math.sin(p*Math.PI)*.12;o.hx=Math.sin(p*Math.PI)*.04}},
+    hop:{d:.9,f:(p,o)=>{o.by=Math.sin(p*Math.PI)*.2}},
+    hop2:{d:1.4,f:(p,o)=>{o.by=Math.abs(Math.sin(p*Math.PI*2))*.17}},
+    shiver:{d:.9,f:(p,o)=>{o.bx=Math.sin(p*90)*.012*(1-p)}},
+    yawn:{d:1.7,f:(p,o)=>{o.ry=Math.sin(p*Math.PI)*.06;o.sy=1+Math.sin(p*Math.PI)*.02}},
+    wiggle:{d:1.2,f:(p,o)=>{o.br=Math.sin(p*Math.PI*6)*.035*(1-p*.5)}},
+    dance:{d:8,f:(p,o,t)=>{const b=t*Math.PI*2*1.7;o.br=Math.sin(b)*.07;o.bx=Math.sin(b)*.06;o.by=Math.abs(Math.sin(b*2))*.06;o.rz=Math.sin(b+1)*.09}}};
+  const run=[];function play(n){const a=ACT[n];if(a)run.push({a,t0:0,n})}
+  // 감정 묶음(밖에서 부름): 행복·걱정·놀람·인사·춤 …
+  function act(n){
+    if(n==='happy'){tail.boost=2.4;st.smile=2.6;st.surp=0;ears(-.25,.25);play('hop2');emote('💖',3,.55);setTimeout(()=>ears(0,0),1600)}
+    else if(n==='love'){tail.boost=3;st.smile=3;ears(-.3,.3);play('wiggle');emote('💗',5,.7);setTimeout(()=>ears(0,0),1800)}
+    else if(n==='worry'){tail.boost=0;st.smile=0;st.tilt=.06;ears(.38,-.38);play('shiver');emote('💧');setTimeout(()=>{play('nod');ears(.12,-.12)},1300);setTimeout(()=>ears(0,0),3600)}
+    else if(n==='surprise'){st.surp=1.4;ears(-.32,.32);play('hop');emote('❗');setTimeout(()=>ears(0,0),1200)}
+    else if(n==='greet'){tail.boost=1.2;play('bow');ears(-.15,.15);setTimeout(()=>ears(0,0),1200)}
+    else if(n==='think'){play('lookL');setTimeout(()=>play('sniff'),900);emote('✨')}
+    else if(n==='yes'){play('nod');ears(-.1,.1);setTimeout(()=>ears(0,0),900)}
+    else if(n==='dance'){tail.boost=8;play('dance');st.smile=8;emote('🎵',2,.6);[2,4,6].forEach(k=>setTimeout(()=>emote(k%4?'🎶':'🎵'),k*1000));let i=0;const iv=setInterval(()=>{ears(i%2?.3:-.1,i%2?.1:-.3);if(++i>15){clearInterval(iv);ears(0,0)}},500)}
+    else play(n)}
+  // 가만히 있을 때 버릇(6~11초마다 하나)
+  let idleT=6;const IDLE=[()=>{ears(-.22,0);setTimeout(()=>ears(0,0),260)},()=>{ears(0,.22);setTimeout(()=>ears(0,0),260)},()=>{ears(-.18,.18);setTimeout(()=>ears(0,0),700)},
+    ()=>play('sniff'),()=>play(Math.random()<.5?'lookL':'lookR'),()=>{play('yawn');st.blink=-1.3},()=>{ears(.1,-.1);setTimeout(()=>ears(0,0),900)}];
+  let hop=0;function pet(){tail.boost=2;st.smile=1.8;hop=1;st.tilt=0;ears(.3,-.3);setTimeout(()=>ears(0,0),900)}
+  let xRZ=0;const _up=update;function update2(t,dt){pivot.rotation.z-=xRZ;_up(t,dt);
+    // 몸짓 섞기
+    const o={rz:0,ry:0,rx:0,sy:1,by:0,bx:0,br:0,hx:0};for(let i=run.length-1;i>=0;i--){const r=run[i];r.t0+=dt;const p=r.t0/r.a.d;if(p>=1){run.splice(i,1);continue}const q={rz:0,ry:0,sy:1,by:0,bx:0,br:0,hx:0};r.a.f(p,q,r.t0);
+      o.rz+=q.rz||0;o.ry+=q.ry||0;o.sy*=q.sy||1;o.by+=q.by||0;o.bx+=q.bx||0;o.br+=q.br||0;o.hx+=q.hx||0}
+    xRZ=o.rz;pivot.rotation.z+=xRZ;pivot.position.y+=o.ry;pivot.position.x=o.hx;headM.scale.y=o.sy;root.rotation.z=o.br;
+    let hy=0;if(hop>0){hop=Math.max(0,hop-dt*2.4);hy=Math.sin((1-hop)*Math.PI)*.18}root.position.y=-.04+hy+o.by;if(!st.shuffle)root.position.x=o.bx;
+    // 귀
+    EAR.forEach(e=>{e.a+=(e.t-e.a)*Math.min(1,dt*14)});warpEars();warpTail(t,dt);
+    // 버릇
+    if(!run.length&&st.talk<=0){idleT-=dt;if(idleT<=0){idleT=6+Math.random()*5;IDLE[Math.floor(Math.random()*IDLE.length)]()}}
+    // 감정 표시 떠오르기
+    for(let i=emo.length-1;i>=0;i--){const e=emo[i];e.age+=dt;const a=Math.max(0,e.age);e.sp.visible=e.age>=0;e.sp.position.y=Hh*1.0+a*.55;e.sp.position.x=e.x+Math.sin(a*5)*.04;
+      e.sp.material.opacity=a<.2?a/.2:Math.max(0,1-(a-.9)/.6);const sc=.3+Math.min(1,a*4)*.06;e.sp.scale.set(sc,sc,1);if(a>1.5){root.remove(e.sp);e.sp.material.dispose();emo.splice(i,1)}}
+  }
+  return {root,st,update:update2,meshes:[bodyM,headM],head:headM,hanbok,pet,act,ears};
 }
 /* ============ 8. 카드 오브젝트 · 움직임 ============ */
 const tweens=[];
@@ -867,7 +934,7 @@ function focusNext(){clearTimeout(focusT);if(FK>=0)focusBack(FK);FK++;
   chime(PENTA[(FK+2)%PENTA.length],2,.07);
   $('#fPos').textContent=`${ST.mode.pos[FK]} · ${FK+1}/${ST.picks.length}`;$('#fName').textContent=c.name;$('#fDir').textContent=p.rev?'역방향':'정방향';
   if(p.rev&&!ST.revTold){ST.revTold=true;say('거꾸로 나온 카드는 역방향이에요. 기운이 막혔거나 조심하라는 뜻이에요.',4.5)}
-  $('#fText').textContent=posText(ST.mode.pos[FK]||ST.mode.pos[ST.mode.pos.length-1],c,p.rev,ST.cat);const base=ST.picks.length>5?2600:3800,me=FK;if(!(p.rev&&!ST.revTold2))voiceUrl(`voice/c_${c.id}_${p.rev?'r':'u'}.mp3`,d=>{if(FK===me&&ST.phase==='focus'){clearTimeout(focusT);focusT=setTimeout(focusNext,Math.max(base,d*1000+900))}});else focusT2=Math.max(base,5600);if(p.rev)ST.revTold2=true;$('#focus').classList.add('on');S.master.st.gest=1;S.master.st.talk=1.5;if(c.id==='M16'||(p.rev&&c.arc==='major'))S.master.st.surp=1.6;else if(!p.rev&&c.arc==='major')S.master.st.smile=3.2;
+  $('#fText').textContent=posText(ST.mode.pos[FK]||ST.mode.pos[ST.mode.pos.length-1],c,p.rev,ST.cat);const base=ST.picks.length>5?2600:3800,me=FK;if(!(p.rev&&!ST.revTold2))voiceUrl(`voice/c_${c.id}_${p.rev?'r':'u'}.mp3`,d=>{if(FK===me&&ST.phase==='focus'){clearTimeout(focusT);focusT=setTimeout(focusNext,Math.max(base,d*1000+900))}});else focusT2=Math.max(base,5600);if(p.rev)ST.revTold2=true;$('#focus').classList.add('on');S.master.st.gest=1;S.master.st.talk=1.5;if(c.id==='M16'||(p.rev&&c.arc==='major'))S.master.act('surprise');else if(!p.rev&&c.arc==='major')S.master.st.smile=3.2;
   focusT=setTimeout(focusNext,focusT2||(SND.on?base+2600:base));focusT2=0}
 function skipFocus(){clearTimeout(focusT);if(ST.phase!=='focus')return;ST.phase='reveal';$('#focus').classList.remove('on');$('#skipBtn').style.display='none';if(FK>=0)focusBack(FK);setTimeout(showResult,500)}
 function cardImg(i){return faceCanvas(DECK[i]).toDataURL('image/png')}
@@ -876,7 +943,7 @@ function nameIt(v,who){if(typeof v==='string'){const n=who+' 님',J={'가':'이'
     return v.replace(/그 사람/g,n).replace(/상대(?!방)(가|는|를|와|의|도|에게|한테|)(?![가-힣])/g,(m,j)=>n+(J[j]||j))}
   if(Array.isArray(v))return v.map(x=>nameIt(x,who));if(v&&typeof v==='object'){for(const k in v)if(k!=='name'&&k!=='id')v[k]=nameIt(v[k],who);return v}return v}
 function showResult(){
-  ST.phase='result';const R=ST.R=ST.who?nameIt(interpret(ST),ST.who):interpret(ST);collect(ST.picks.map(p=>DECK[p.i].id));if(ST.daily){setTimeout(()=>say(ST.streak>=7&&ST.streak%7===0?'일주일 개근이에요! 설이 특별 카드를 드릴게요.':'출석 도장 꾹! 내일도 와 주세요.',4),9500)}S.master.st.tilt=0;if(R.pred&&R.pred.verdict[0]==='🔴')S.master.st.tilt=.06;else S.master.st.smile=2.6;[0,1,2].forEach(k=>chime(PENTA[k]/2,3,.06,k*.25));const cat=CATS.find(c=>c[0]===ST.cat)[1];
+  ST.phase='result';const R=ST.R=ST.who?nameIt(interpret(ST),ST.who):interpret(ST);collect(ST.picks.map(p=>DECK[p.i].id));if(ST.daily){setTimeout(()=>say(ST.streak>=7&&ST.streak%7===0?'일주일 개근이에요! 설이 특별 카드를 드릴게요.':'출석 도장 꾹! 내일도 와 주세요.',4),9500)}S.master.st.tilt=0;const vv=R.pred&&R.pred.verdict[0];if(vv==='🔴')S.master.act('worry');else if(vv==='🟢')S.master.act('happy');else{S.master.st.smile=2.6;S.master.act('yes')}[0,1,2].forEach(k=>chime(PENTA[k]/2,3,.06,k*.25));const cat=CATS.find(c=>c[0]===ST.cat)[1];
   S.master.st.gest=1.2;if(R.pred){say(['예스 쪽이에요! 카드들이 고개를 끄덕이고 있어요.','반반이에요. 당신의 선택이 결과를 정해요.','지금은 노 쪽이에요. 하지만 흐름은 바뀔 수 있어요.'][R.pred.verdict[0]==='🟢'?0:R.pred.verdict[0]==='🟡'?1:2],4);setTimeout(()=>{if(ST.R===R)say(R.lastWord,4)},4600)}else say(R.lastWord,4);
   $('#resultIn').innerHTML=`<button class="peek" id="peekBtn">탁자 보기</button><h2>${esc(ST.mode.n)} · ${esc(cat)}</h2>
    ${ST.q||ST.who?`<p class="q">${ST.q?`질문: ${esc(ST.q)}`:''}${ST.q&&ST.who?' · ':''}${ST.who?`그 사람: ${esc(ST.who)} 님`:''}</p>`:''}
@@ -1030,8 +1097,10 @@ function paintPlay(){$('#playIn').innerHTML=`<h2>🐶 설이랑 놀기</h2><div 
    <p>${esc(LV_LINES[Math.min(LV_LINES.length-1,affLv()-1)])}</p>
    <p class="kw">설이를 화면에서 <b>직접 쓰다듬어</b> 보세요(하루 10번까지 친밀도 +1). 간식은 친밀도 +5예요.</p>
    <div class="row"><button class="gold" id="feedBtn">🦴 간식 주기 (${G.treats}개)</button></div>
+   <div class="menu" id="actBtns" style="margin-top:10px"><button data-act="dance"><b>🎵</b>춤추기</button><button data-act="happy"><b>💖</b>꼬리 붕붕</button><button data-act="greet"><b>🙇</b>인사</button><button data-act="surprise"><b>❗</b>깜짝!</button></div>
    <div class="unl"><div><span>간식 얻는 법</span><span>오늘의 카드 출석 +1 · 도감 5장마다 +1</span></div>${UNLOCK.hanbok.concat(UNLOCK.theme).filter(u=>u.why.includes('친밀도')).map(u=>`<div class="${u.ok()?'ok':''}"><span>${u.ok()?'✅':'🔒'} ${u.n}</span><span>${u.why}</span></div>`).join('')}</div>
    <div class="row"><button class="line" data-x="play">닫기</button></div>`;
+  $('#actBtns').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const n=b.dataset.act;S.master.act(n);if(n==='dance'){say('설이 춤 보여 드릴게요! 멍멍!',3);[0,.5,1,1.5,2,2.5,3,3.5].forEach((d,i)=>setTimeout(()=>chime(PENTA[i%5],.4,.05),d*1000))}else if(n==='greet')say('안녕하세요, 설이 도사예요. 멍.',3);else if(n==='surprise')bark()};
   $('#feedBtn').onclick=e=>{if(G.treats<1){toast('간식이 없어요. 오늘의 카드로 출석하면 받아요!');return}G.treats--;feed(e.target)}}
 function addAff(n){const lv=affLv();G.aff+=n;saveG();if(affLv()>lv){setTimeout(()=>{toast(`💕 친밀도 Lv.${affLv()}! ${affLv()===2?'초록 한복':affLv()===3?'벚꽃 상담소':'새 대사'}이(가) 열렸어요`);say(LV_LINES[Math.min(LV_LINES.length-1,affLv()-1)],4)},900)}}
 function heartBurst(){const p=new THREE.Vector3();S.master.head.getWorldPosition(p);p.y+=.4;burst(p,'#ff8fb0',30,1.6,1)}
@@ -1143,7 +1212,7 @@ function boot(){
   ldDone();$('#start').hidden=false;paintStreak();paintMenus();setTimeout(applyDeco,400);requestAnimationFrame(loop);setTimeout(()=>say('멍. 설이네 타로에 오신 걸 환영해요.'),600)}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(boot,boot);else boot();
 if(!window.claude&&'serviceWorker' in navigator&&/github\.io$|seoltarot/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
-const FORT=window.FORT=typeof initFortune==='function'?initFortune({$,esc,say,toast,G,saveG,today,show,openSetup,paintMenus,loadImg,drawBust,SEOL_BUST,saveBlob,cap,wrapText,ST,AI_URL}):null;
+const FORT=window.FORT=typeof initFortune==='function'?initFortune({$,esc,say,toast,G,saveG,today,show,openSetup,paintMenus,loadImg,drawBust,SEOL_BUST,saveBlob,cap,wrapText,ST,AI_URL,act:n=>{try{S.master&&S.master.act&&S.master.act(n)}catch(e){}}}):null;
 }
 </script>
 </body>
